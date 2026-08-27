@@ -4,7 +4,7 @@ tags: [reference]
 
 # Flags
 
-Parsed in `parse_flags()` ([run_agent.py:60-96](../run_agent.py#L60-L96)).
+Parsed in `parse_flags()` ([run_agent.py:60-96](../standalone/agents/8b/run_agent.py)).
 Everything not recognised as a flag is joined with spaces and becomes the task.
 
 | flag | effect |
@@ -21,8 +21,8 @@ Everything not recognised as a flag is joined with spaces and becomes the task.
 ## Notes
 
 - With no task on the command line the runner prompts interactively
-  ([run_agent.py:139-143](../run_agent.py#L139-L143)); an empty answer exits.
-- `--root` and `--shell` also read from [config.json](../config.json) as `root`
+  ([run_agent.py:139-143](../standalone/agents/8b/run_agent.py)); an empty answer exits.
+- `--root` and `--shell` also read from [config.json](../standalone/agents/8b/config.json) as `root`
   and `allow_shell`; the flag wins.
 - `--small` and `--deep` each set `tiers` implicitly.
 - `--root` overrides the [[Harness Profiles|profile]] budget for every model

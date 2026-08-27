@@ -40,7 +40,7 @@ JavaScript — there are no client components.
 
 ## Publishing
 
-**Vercel** — import the repo and set the root directory to `web/`. Nothing else
+**Vercel** — import the repo and set the root directory to `website/`. Nothing else
 to configure.
 
 **GitHub Pages** — the export has to know it is served from a subpath:

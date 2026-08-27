@@ -30,6 +30,22 @@ CPU, so expect tens of seconds per step rather than an instant answer.
 
 ---
 
+## What is in here
+
+| Folder | What it holds |
+|---|---|
+| [`standalone/`](standalone/) | The agent itself — the harness, the tools, the desktop app. This is the code that runs. |
+| [`website/`](website/) | The OnPrem AI marketing site. A static Next.js app; `npm run build` writes `out/`. |
+| [`notes/`](notes/) | The design notes, as an Obsidian vault. Why each part works the way it does. |
+| [`demo/`](demo/) | The demo recording and the scripts that drive it. |
+| [`docs/`](docs/) | The project deck and other material about the project. |
+| [`legacy/`](legacy/) | The superseded first version of the agent. Nothing here is on a code path. |
+
+`Agent Lab.command` (macOS) and `Agent Lab.ps1` (Windows) are the launchers, and
+`requirements.txt` is what they install from.
+
+---
+
 # Agent 8B — `llama3.1:8b`
 
 The reference agent. Same code, same tools, same harness as the other four
@@ -88,7 +104,7 @@ same task against the same state produce the same trajectory.
 
 ## 2. The loop, step by step
 
-`run_harness()` in [`harness/agent.py`](../../harness/agent.py). One tool call
+`run_harness()` in [`harness/agent.py`](standalone/harness/agent.py). One tool call
 per model reply, JSON only.
 
 ```mermaid
@@ -162,7 +178,7 @@ turns.
 ## 3. The tools
 
 Simulated-office mode (the default) exposes 16 tools from
-[`harness/tools.py`](../../harness/tools.py):
+[`harness/tools.py`](standalone/harness/tools.py):
 
 `list_emails` · `read_email` · `send_email` · `list_events` · `add_event` ·
 `update_event` · `cancel_event` · `send_message` · `set_reminder` ·
@@ -222,7 +238,7 @@ The simulated office tools are dropped in this mode — a fake inbox is a known
 distraction — leaving the file tools plus `think`, `save_memory`,
 `recall_memories`, `done`.
 
-Guardrails in [`harness/fs_tools.py`](../../harness/fs_tools.py): every path is
+Guardrails in [`harness/fs_tools.py`](standalone/harness/fs_tools.py): every path is
 resolved against the root and must stay inside it (`..\`, absolute paths and
 `%VAR%` expansion are all blocked after resolution); a deny-list keeps
 `Windows\`, `Program Files\`, the Python interpreter, the Ollama model blobs and
@@ -239,7 +255,7 @@ the first attempt. It still gets the sandbox, not the Desktop.
 ## 6. Model tiers
 
 `--tiers` routes calls through
-[`harness/model_router.py`](../../harness/model_router.py). Each call carries a
+[`harness/model_router.py`](standalone/harness/model_router.py). Each call carries a
 role — `driver` (chooses the next tool), `router` (planning), `verifier` (the
 pre-`done` check) — and the default lineup points all three at this folder's
 model, so **exactly one model stays resident in RAM**. A `deep` tier is declared

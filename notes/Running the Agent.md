@@ -6,8 +6,8 @@ tags: [howto]
 
 ## Two copies, one of them runnable
 
-[run_agent.py](../run_agent.py) computes its import root as
-`dirname(dirname(HERE))` ([run_agent.py:36-38](../run_agent.py#L36-L38)) — it
+[run_agent.py](../standalone/agents/8b/run_agent.py) computes its import root as
+`dirname(dirname(HERE))` ([run_agent.py:36-38](../standalone/agents/8b/run_agent.py)) — it
 expects to sit at `<project>/agents/<size>/` with `<project>/harness/` beside it.
 
 | copy | resolved project root | `harness/` there? |
@@ -21,7 +21,7 @@ the root-level files as a stray flat copy, or delete them.
 
 ## Invoking it
 
-As shipped ([run.ps1](../run.ps1)) it targets a Windows lab machine and a pinned
+As shipped ([run.ps1](../standalone/agents/8b/run.ps1)) it targets a Windows lab machine and a pinned
 interpreter:
 
 ```powershell
@@ -72,7 +72,7 @@ A healthy run prints, before any model call:
 Those numbers come from the `llama3.1:8b` entry in
 [profiles.py:119-126](../standalone/harness/profiles.py#L119-L126) — see
 [[Harness Profiles]]. If the endpoint is not loopback the runner asserts out
-before any of it ([run_agent.py:129](../run_agent.py#L129)).
+before any of it ([run_agent.py:129](../standalone/agents/8b/run_agent.py)).
 
 ## What to expect at 8B
 
