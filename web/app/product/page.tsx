@@ -13,7 +13,7 @@ export default function Product() {
       <PageHead {...product.hero} />
 
       <section className="wrap section">
-        <p className="eyebrow">What it does</p>
+        <p className="kicker">What it does</p>
         <h2 className="h2">Four kinds of work, on day one.</h2>
         <div className="grid grid--2">
           {product.does.map((d) => (
@@ -27,8 +27,8 @@ export default function Product() {
 
       <div className="tint">
         <section className="wrap section">
-          <p className="eyebrow">{product.reliability.eyebrow}</p>
-          <h2 className="h2">{product.reliability.heading}</h2>
+          <p className="kicker">{product.reliability.kicker}</p>
+          <h2 className="h2">{product.reliability.headline}</h2>
           <p className="lead">{product.reliability.body}</p>
           <div className="rows">
             {product.reliability.points.map((p) => (
@@ -42,8 +42,8 @@ export default function Product() {
       </div>
 
       <section className="wrap section">
-        <p className="eyebrow">{product.app.eyebrow}</p>
-        <h2 className="h2">{product.app.heading}</h2>
+        <p className="kicker">{product.app.kicker}</p>
+        <h2 className="h2">{product.app.headline}</h2>
         <p className="lead">{product.app.body}</p>
         <ul className="checks">
           {product.app.facts.map((f) => (

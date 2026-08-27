@@ -17,8 +17,8 @@ export default function Contact() {
           <div>
             <h2 style={{ fontSize: "var(--step-2)" }}>Send us a note</h2>
             <p className="body" style={{ marginTop: "0.8rem" }}>
-              This form opens your own mail app — nothing is submitted to a server, because
-              there is no server. You can also write to{" "}
+              This opens your own mail app with the message ready to send. You can also write
+              to{" "}
               <a href={`mailto:${company.email}`}>{company.email}</a> directly.
             </p>
 

@@ -22,7 +22,7 @@ export default function Company() {
 
       <div className="tint">
         <section className="wrap section">
-          <p className="eyebrow">How we work</p>
+          <p className="kicker">How we work</p>
           <h2 className="h2">Three things we hold to.</h2>
           <div className="grid">
             {companyPage.values.map((v) => (
@@ -37,7 +37,7 @@ export default function Company() {
 
       <Band
         heading="We are taking on new clients."
-        body="If your work is the kind that cannot leave the building, we would like to hear about it."
+        body="If your work needs to stay inside the building, we would like to hear about it."
         cta={{ label: "Get in touch", href: "/contact" }}
       />
     </>

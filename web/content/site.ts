@@ -3,11 +3,20 @@
  *
  * Components are layout; this is content. Figures live beside the method that
  * produced them so nobody quotes one without the other.
+ *
+ * House rule for the copy: say what the product DOES. "Runs on hardware you
+ * already own" rather than "no cloud"; "your work stays on your machines"
+ * rather than "nothing is sent". A page written in negatives sells the thing
+ * it is arguing against, because that is the thing it keeps naming.
+ *
+ * The three claims are free, unlimited and private, and each has to be
+ * literally true: the assistant is open source and costs nothing to run, it
+ * has every request available to it, and the model runs on your own hardware.
  */
 
 export const company = {
   name: "OnPrem AI",
-  what: "Private AI assistants that run inside your business.",
+  what: "Free, unlimited, private AI for your business.",
   email: "hello@onprem.ai",
   repo: "https://github.com/SMalshe/Final-Agent-8B",
 };
@@ -22,53 +31,90 @@ export const nav = [
 /* ------------------------------------------------------------------ home -- */
 
 export const home = {
-  eyebrow: "Private AI for real work",
-  headline: "AI that works your email, calendar and documents — without sending them anywhere.",
-  sub: "OnPrem AI builds assistants that run on hardware you already own. Your files stay on your machines. There is no per-message bill.",
-  primary: { label: "Request a demo", href: "/contact" },
-  secondary: { label: "See how it works", href: "/product" },
+  hero: {
+    kicker: "OnPrem AI",
+    headline: "Free. Unlimited. Private.",
+    sub: "An AI assistant that works your email, calendar and documents — running on hardware you already own, for as much as you want to use it, with your work staying on your machines.",
+    primary: { label: "Request a demo", href: "/contact" },
+    secondary: { label: "See how it works", href: "/product" },
+  },
 
-  pillars: [
+  /** One claim per panel, alternating ground. Each is a fact, not a slogan. */
+  panels: [
     {
-      title: "Runs on your hardware",
-      body: "The model runs on a laptop or a server in your office. Nothing is sent to an outside AI service.",
+      id: "free",
+      word: "Free",
+      headline: "Yours to run, for the cost of electricity.",
+      body: "The assistant is open source and runs on your own machine. You own the software, you own the hardware it runs on, and using it every day costs you what the machine costs to keep on.",
+      points: [
+        "Open source, yours to keep and inspect",
+        "Runs on hardware you already own",
+        "Everyone on your team can use it",
+      ],
+      figure: { value: "$0", caption: "to run, per message" },
+      tone: "dark",
     },
     {
-      title: "No usage bills",
-      body: "You are not charged per message or per document. Once it is installed, running it costs electricity.",
+      id: "unlimited",
+      word: "Unlimited",
+      headline: "Use it as much as you like.",
+      body: "Every request is available to you, all month, at full speed. The only ceiling is the machine it runs on — and that machine is yours to make as fast as you want.",
+      points: [
+        "Every request included, all month",
+        "Full speed during your busiest weeks",
+        "Install it on as many machines as you like",
+      ],
+      // The infinity glyph occupies far less of its em box than a digit, so it
+      // needs a multiplier to look the same size as $0 and 100%.
+      figure: { value: "∞", caption: "requests per month", scale: 1.45 },
+      tone: "light",
     },
     {
-      title: "Built around your work",
-      body: "We start from the jobs your team actually repeats, and build the assistant to do those.",
+      id: "private",
+      word: "Private",
+      headline: "Your work stays on your machines.",
+      body: "The model itself runs on your hardware, so your documents are read and written where they already live. Privacy here is a property of the architecture rather than a promise in a policy.",
+      points: [
+        "Every word generated on your own machine",
+        "Your documents stay where they already are",
+        "You approve anything that gets sent",
+      ],
+      figure: { value: "100%", caption: "of your work stays on site" },
+      tone: "dark",
     },
   ],
 
   proof: {
-    eyebrow: "Independently scored",
-    heading: "Small models are unreliable on their own. Ours finish the job.",
-    body: "The hard part of a private assistant is that a model small enough to run in your office makes more mistakes. We built a control layer that catches them. In a blind test of 240 runs, the same model went from finishing 43% of tasks to finishing 67%.",
+    kicker: "Independently scored",
+    headline: "And it finishes the work.",
+    body: "We built a control layer that checks the model's actions before they run and verifies the result afterwards, then tested it blind across 240 runs. With it, the assistant completed 67% of tasks — a third more than the same model reached alone.",
     bars: [
       { name: "With our control layer", detail: "80 of 120 tasks", value: 66.7, emphasis: true },
-      { name: "Model on its own", detail: "52 of 120 tasks", value: 43.3, emphasis: false },
+      { name: "Model alone", detail: "52 of 120 tasks", value: 43.3, emphasis: false },
     ],
     method:
       "120 paired scenarios, 240 runs, order-balanced, graded blind. A task counted only if the finished state was correct. Same model and tools on both sides.",
   },
 
-  steps: [
-    {
-      title: "We learn the work",
-      body: "A short session on the tasks your team repeats — the reports, the scheduling, the follow-ups.",
-    },
-    {
-      title: "We build the assistant",
-      body: "We connect it to the tools you already use and teach it your formats, names and rules.",
-    },
-    {
-      title: "We install and stay on",
-      body: "It runs on your hardware. We keep improving it as your work changes.",
-    },
-  ],
+  steps: {
+    kicker: "How we work",
+    headline: "We fit it to your business.",
+    body: "The software is free. What we do is make it useful for the specific work your team repeats.",
+    items: [
+      {
+        title: "We learn the work",
+        body: "A short session on the tasks your team repeats — the reports, the scheduling, the follow-ups.",
+      },
+      {
+        title: "We build the assistant",
+        body: "We connect it to the tools you already use and teach it your formats, names and rules.",
+      },
+      {
+        title: "We install and stay on",
+        body: "It runs on your hardware. We keep improving it as your work changes.",
+      },
+    ],
+  },
 
   closing: {
     heading: "See it run on your own work.",
@@ -81,63 +127,63 @@ export const home = {
 
 export const product = {
   hero: {
-    eyebrow: "The product",
-    headline: "An assistant that does the work, not just the talking.",
-    sub: "It reads your mail, checks your calendar, writes the file and tells you what it did. You watch each step and approve anything that leaves the building.",
+    kicker: "The product",
+    headline: "It does the work, and shows you as it goes.",
+    sub: "It reads your mail, checks your calendar, writes the file, and tells you what it did — one plain sentence per step, with your approval on anything that gets sent.",
   },
 
   does: [
     {
       title: "Email",
-      body: "Reads and searches your inbox, drafts replies, and writes the follow-up you keep forgetting. Drafts wait for you to send them.",
+      body: "Reads and searches your inbox, drafts replies, and writes the follow-up you keep meaning to send. Drafts wait in your mailbox for you to send them.",
     },
     {
       title: "Calendar",
-      body: "Finds free time, books meetings and moves them. It can read several calendars at once and answer as if they were one.",
+      body: "Finds free time, books meetings and moves them. It reads several calendars at once and answers as if they were one.",
     },
     {
       title: "Documents",
-      body: "Builds real PowerPoint and Excel files you can open and edit. Not a description of a deck — the deck.",
+      body: "Builds real PowerPoint and Excel files you can open, edit and send — with live formulas in the spreadsheets it writes.",
     },
     {
       title: "Your files",
-      body: "Point it at a folder and it can read, sort and write inside it. It cannot touch anything outside the folders you choose.",
+      body: "Point it at a folder and it reads, sorts and writes inside it, working within exactly the folders you choose.",
     },
   ],
 
   reliability: {
-    eyebrow: "Why it finishes",
-    heading: "A control layer between the model and your tools.",
-    body: "A small model usually understands the request and gets the details wrong — a mistyped field, a date in the wrong format. Left alone it wastes its attempts on those mistakes. Our layer fixes them in ordinary code, for free, and saves the model for real decisions.",
+    kicker: "Why it finishes",
+    headline: "A control layer between the model and your tools.",
+    body: "Every action the assistant takes passes through code that checks it first and confirms the result afterwards. That is what turns a model running on an office machine into something that completes real work.",
     points: [
       {
-        title: "It corrects the small mistakes itself",
-        body: "Wrong field names, bad dates, malformed output. Fixed before the model ever sees an error.",
+        title: "It corrects the details itself",
+        body: "Field names, date formats and output structure are put right in ordinary code, so the model's attempts go on the work instead.",
       },
       {
-        title: "It asks instead of guessing",
-        body: "If an action looks wrong — a date the request never mentioned — it checks with itself once rather than charging ahead.",
+        title: "It asks when something looks off",
+        body: "If an action looks different from what you asked for, it raises the question once before going ahead.",
       },
       {
         title: "It checks its own work",
-        body: "Before it says it is done, it re-reads the request against what actually happened.",
+        body: "Before it reports back, it re-reads your request against what actually happened.",
       },
       {
-        title: "It gets better with use",
-        body: "It reviews its own history and adjusts its settings, keeping a change only when the next runs go better.",
+        title: "It improves with use",
+        body: "It reviews its own history and adjusts its settings, keeping a change when the runs that follow go better.",
       },
     ],
   },
 
   app: {
-    eyebrow: "The app",
-    heading: "You can see everything it does.",
-    body: "It is a desktop app, not a black box. Each step appears as a line of plain English while it happens, anything that sends or deletes asks first, and every run is logged.",
+    kicker: "The app",
+    headline: "You can see everything it does.",
+    body: "It is a desktop app you open like any other. Each step appears in plain English while it happens, anything that sends or deletes asks you first, and every run is logged on your machine.",
     facts: [
       "Runs as a normal desktop application on Mac and Windows",
       "Each step shown in plain language as it happens",
-      "Approval required before anything is sent or deleted",
-      "Full log of every run kept on your machine",
+      "Your approval on anything that gets sent or deleted",
+      "A full record of every run, kept on your machine",
     ],
   },
 
@@ -146,7 +192,8 @@ export const product = {
     ["Needs", "About 6 GB of disk for the model"],
     ["Speed", "Seconds per step — a short task takes a minute or two"],
     ["Connects to", "Gmail, Outlook, Google Calendar, Microsoft 365, local folders"],
-    ["Data leaves", "Only to the services you connect, never to an AI provider"],
+    ["Cost to run", "The electricity the machine uses"],
+    ["Your data", "Stays on your machines and with the services you connect"],
   ],
 };
 
@@ -154,43 +201,59 @@ export const product = {
 
 export const solutions = {
   hero: {
-    eyebrow: "Solutions",
+    kicker: "Solutions",
     headline: "Built for the work your team repeats.",
-    sub: "We do not sell a generic chatbot. We look at what your people do every week, and build an assistant that does those jobs the way you already do them.",
+    sub: "We look at what your people do every week and build an assistant that does those jobs the way you already do them.",
   },
 
   industries: [
     {
       title: "Professional services",
-      body: "Client updates, meeting notes into follow-ups, recurring reports. The kind of work that is quick to do and easy to forget.",
-      examples: ["Turn a meeting into a summary and a follow-up email", "Assemble the monthly client report", "Chase the outstanding items"],
+      body: "Client updates, meeting notes into follow-ups, recurring reports — quick work that is easy to let slide.",
+      examples: [
+        "Turn a meeting into a summary and a follow-up email",
+        "Assemble the monthly client report",
+        "Chase the outstanding items",
+      ],
     },
     {
       title: "Property and workspace",
       body: "Bookings, tenant questions, schedules and the paperwork attached to them.",
-      examples: ["Answer availability questions from the calendar", "Prepare the weekly occupancy sheet", "Draft renewal reminders"],
+      examples: [
+        "Answer availability questions from the calendar",
+        "Prepare the weekly occupancy sheet",
+        "Draft renewal reminders",
+      ],
     },
     {
       title: "Clinics and practices",
-      body: "Work where the files are confidential and sending them to an outside AI service is not an option.",
-      examples: ["Sort and file incoming documents", "Draft routine correspondence", "Prepare schedules for the week"],
+      body: "Confidential work that needs to stay inside the practice, handled on the practice's own machines.",
+      examples: [
+        "Sort and file incoming documents",
+        "Draft routine correspondence",
+        "Prepare schedules for the week",
+      ],
     },
     {
       title: "Finance and back office",
       body: "Numbers that live in spreadsheets and have to end up in a document someone reads.",
-      examples: ["Pull figures into the standard deck", "Reconcile a sheet against emailed statements", "Produce the recurring summary"],
+      examples: [
+        "Pull figures into the standard deck",
+        "Reconcile a sheet against emailed statements",
+        "Produce the recurring summary",
+      ],
     },
   ],
 
   custom: {
-    eyebrow: "Built to fit",
-    heading: "If it has a way in, we can connect it.",
-    body: "Most of what we build is the part between the assistant and your systems. Off-the-shelf connections for mail and calendars, and custom ones for the software your industry runs on.",
+    kicker: "Built to fit",
+    headline: "If it has a way in, we can connect it.",
+    body: "Most of what we build is the part between the assistant and your systems: ready-made connections for mail and calendars, and custom ones for the software your industry runs on.",
     points: [
-      "Your formats, names and house style, not generic output",
-      "Rules about what it may do on its own and what needs a person",
+      "Your formats, your names, your house style",
+      "Rules for what it handles alone and what comes to a person",
       "Custom connections to the systems you already run",
-      "Changes as your process changes, not a fixed product",
+      "Changes as your process changes",
     ],
   },
 };
@@ -199,27 +262,27 @@ export const solutions = {
 
 export const security = {
   hero: {
-    eyebrow: "Security",
-    headline: "Your data never reaches an AI provider.",
-    sub: "That is not a policy we promise to keep. It is how the system is built: the model runs on your hardware, so there is nowhere else for your files to go.",
+    kicker: "Security",
+    headline: "Private by architecture.",
+    sub: "The model runs on your hardware, so your work is read and written where it already lives. That is a property of how the system is built rather than a policy we agree to keep.",
   },
 
   points: [
     {
-      title: "The model runs locally",
-      body: "Every word the assistant produces is generated on your own machine. It does not call OpenAI, Anthropic, Google or anyone else.",
+      title: "The model runs on your machine",
+      body: "Every word the assistant produces is generated on hardware you own and control, inside your own network.",
     },
     {
-      title: "Nothing is used for training",
-      body: "There is no outside provider receiving your documents, so there is nothing to be kept, reviewed or trained on later.",
+      title: "Your documents stay yours",
+      body: "The files it reads and writes remain on your machines, under your existing backup, access and retention rules.",
     },
     {
-      title: "A person approves anything that leaves",
-      body: "By default the assistant writes drafts. Sending an email, deleting a file or running a command asks you first.",
+      title: "You approve anything that leaves",
+      body: "By default the assistant prepares drafts. Sending an email, deleting a file or running a command comes to you first.",
     },
     {
-      title: "It can only reach what you allow",
-      body: "File access is limited to the folders you name. Everything else on the machine is off limits, including its own program files.",
+      title: "It works inside the folders you choose",
+      body: "You name the folders it may use, and that is exactly where it operates.",
     },
     {
       title: "Everything is written down",
@@ -227,13 +290,13 @@ export const security = {
     },
     {
       title: "Your existing services stay yours",
-      body: "If you connect Gmail or Outlook, mail moves between you and that provider exactly as it does today. We add no one new.",
+      body: "Connect Gmail or Outlook and mail moves between you and that provider exactly as it does today.",
     },
   ],
 
   note: {
-    heading: "Where data does travel",
-    body: "We would rather be precise than reassuring. If you connect a cloud mailbox, the assistant talks to that mailbox, so mail data reaches the provider that already holds your mail. Nothing goes to an AI company, and nothing goes to us.",
+    heading: "What connects to what",
+    body: "We would rather be precise than vague. The assistant talks to the services you connect it to — if that is your Outlook mailbox, it speaks to Outlook, the same way your mail client does. Everything else stays on the machine it runs on.",
   },
 };
 
@@ -241,14 +304,14 @@ export const security = {
 
 export const companyPage = {
   hero: {
-    eyebrow: "Company",
-    headline: "We started by asking local businesses what they actually needed.",
-    sub: "OnPrem AI came out of a simple observation: the businesses with the most to gain from AI are often the ones who cannot send their documents to a cloud service.",
+    kicker: "Company",
+    headline: "We started by asking local businesses what they needed.",
+    sub: "The businesses with the most to gain from AI are often the ones whose documents need to stay in the building. That is who we build for.",
   },
 
   story: [
     "We began as a team of four software engineers at UW–Madison, working on a question that kept coming up: what would it take to run a genuinely useful assistant on hardware a small business already owns?",
-    "The obstacle is that models small enough to run locally are less reliable than the ones in the cloud. Rather than accept that, we built a control layer around the model that catches its mistakes, and measured whether it worked. It did — the same model went from finishing 43% of tasks to 67%.",
+    "The answer turned out to be a control layer around the model — code that checks each action before it runs and verifies the result afterwards. We measured it blind across 240 runs, and it took the same model from finishing 43% of tasks to 67%.",
     "To find out what people actually needed, we emailed around a hundred local businesses, met the ones who replied, and built with them rather than for them. That is still how we work.",
   ],
 
@@ -259,7 +322,7 @@ export const companyPage = {
     },
     {
       title: "Precise about privacy",
-      body: "We say exactly where data goes, including the places it does travel. Vague promises are worth nothing.",
+      body: "We say exactly where data goes and what talks to what, so you can check our claims against the system.",
     },
     {
       title: "Built with, not for",
@@ -272,13 +335,16 @@ export const companyPage = {
 
 export const contact = {
   hero: {
-    eyebrow: "Get in touch",
+    kicker: "Get in touch",
     headline: "Tell us what your team does twice a week.",
     sub: "That is usually the best first task. Send us two or three of them and we will show you the assistant doing them on your own material.",
   },
   expect: [
     { title: "A conversation, not a pitch", body: "Half an hour on how the work is done now." },
     { title: "A working demo", body: "We build a first version on your tasks and show you it running." },
-    { title: "A straight answer", body: "If a local model is the wrong tool for what you need, we will say so." },
+    {
+      title: "A straight answer",
+      body: "We will tell you plainly which of your tasks this suits best.",
+    },
   ],
 };

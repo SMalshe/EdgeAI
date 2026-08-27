@@ -5,7 +5,7 @@ import { security } from "@/content/site";
 export const metadata: Metadata = {
   title: "Security",
   description:
-    "The model runs on your hardware, so your documents never reach an AI provider.",
+    "The model runs on your hardware, so your documents are read and written where they already live.",
 };
 
 export default function Security() {
@@ -31,7 +31,7 @@ export default function Security() {
 
       <Band
         heading="Bring your security questions."
-        body="We would rather answer the hard ones early than discover them during a rollout."
+        body="We will walk you through exactly what runs where, and answer them before a rollout rather than during one."
         cta={{ label: "Contact us", href: "/contact" }}
       />
     </>

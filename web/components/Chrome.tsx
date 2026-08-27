@@ -30,18 +30,18 @@ export function Nav() {
 }
 
 export function PageHead({
-  eyebrow,
+  kicker,
   headline,
   sub,
 }: {
-  eyebrow: string;
+  kicker: string;
   headline: string;
   sub: string;
 }) {
   return (
     <div className="pageHead">
       <div className="wrap">
-        <p className="eyebrow">{eyebrow}</p>
+        <p className="kicker">{kicker}</p>
         <h1>{headline}</h1>
         <p className="lead">{sub}</p>
       </div>

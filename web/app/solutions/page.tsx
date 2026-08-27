@@ -30,8 +30,8 @@ export default function Solutions() {
 
       <div className="tint">
         <section className="wrap section">
-          <p className="eyebrow">{solutions.custom.eyebrow}</p>
-          <h2 className="h2">{solutions.custom.heading}</h2>
+          <p className="kicker">{solutions.custom.kicker}</p>
+          <h2 className="h2">{solutions.custom.headline}</h2>
           <p className="lead">{solutions.custom.body}</p>
           <ul className="checks">
             {solutions.custom.points.map((p) => (
@@ -42,8 +42,8 @@ export default function Solutions() {
       </div>
 
       <Band
-        heading="Not sure it fits your work?"
-        body="Tell us the three things your team does most often. We will tell you honestly which of them this suits."
+        heading="Let us find your first task."
+        body="Tell us the three things your team does most often, and we will show you which one this handles best."
         cta={{ label: "Talk to us", href: "/contact" }}
       />
     </>
