@@ -10,30 +10,29 @@
    figures and labels. That is deliberate rather than lazy - it is what the
    reference sites do, and at these sizes the weight range is the hierarchy.
 
-   Colour is almost absent: black, white, three greys, and a single blue that
-   appears only on things you can click. The three claims are set in type, not
-   in colour, which is what keeps the one statistic legible as the exception.
+   The palette is three values: black, smoke, white. Interaction is ink rather
+   than a hue - a black pill on white, a white pill on black - so emphasis has
+   to be carried by weight, scale and ground, which is the discipline that
+   makes a monochrome page look deliberate instead of unfinished.
    ========================================================================= */
 
 :root {
   --paper: #ffffff;
-  --paper-2: #f5f5f7;
+  --paper-2: #f2f2f4;
   --ink: #0a0a0b;
-  --ink-2: #48484d;
-  --muted: #6e6e76;
-  --rule: #e3e3e7;
-  --rule-2: #cfcfd6;
-  --accent: #0a5cff;
-  --accent-ink: #0043c9;
+  --ink-2: #4a4a50;
+  --muted: #8e8e93;          /* smoke */
+  --rule: #e2e2e6;
+  --rule-2: #c8c8ce;
+  --accent: #0a0a0b;         /* interaction is ink, not a hue */
+  --accent-ink: #33333a;
   --on-accent: #ffffff;
 
-  /* Inverted panels carry their own set so nothing has to be re-declared per
-     element inside them. */
   --inv-ground: #0a0a0b;
   --inv-ink: #f7f7f9;
-  --inv-ink-2: #a8a8b3;
-  --inv-rule: #26262b;
-  --inv-accent: #5b9bff;
+  --inv-ink-2: #b0b0b7;
+  --inv-rule: #2a2a30;
+  --inv-accent: #ffffff;
 
   --measure: 66ch;
   --nav-h: 3.6rem;
@@ -46,42 +45,45 @@
   --step-4: clamp(2.9rem, 1.9rem + 4.6vw, 6rem);
 }
 
+/* The same set inverted. Declared twice on purpose: the media query serves the
+   majority who never chose a theme, and the stamped selector lets an explicit
+   choice win over the operating system. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #0a0a0b;
-    --paper-2: #131316;
+    --paper-2: #17171a;
     --ink: #f7f7f9;
-    --ink-2: #b4b4bd;
-    --muted: #8a8a94;
+    --ink-2: #b4b4bb;
+    --muted: #8e8e93;
     --rule: #232328;
-    --rule-2: #33333a;
-    --accent: #5b9bff;
-    --accent-ink: #8ab6ff;
-    --on-accent: #06060a;
-    --inv-ground: #f5f5f7;
+    --rule-2: #34343b;
+    --accent: #ffffff;
+    --accent-ink: #d6d6db;
+    --on-accent: #0a0a0b;
+    --inv-ground: #f2f2f4;
     --inv-ink: #0a0a0b;
-    --inv-ink-2: #4a4a51;
-    --inv-rule: #dedee3;
-    --inv-accent: #0a5cff;
+    --inv-ink-2: #4a4a50;
+    --inv-rule: #dcdce1;
+    --inv-accent: #0a0a0b;
   }
 }
 
 :root[data-theme="dark"] {
   --paper: #0a0a0b;
-  --paper-2: #131316;
+  --paper-2: #17171a;
   --ink: #f7f7f9;
-  --ink-2: #b4b4bd;
-  --muted: #8a8a94;
+  --ink-2: #b4b4bb;
+  --muted: #8e8e93;
   --rule: #232328;
-  --rule-2: #33333a;
-  --accent: #5b9bff;
-  --accent-ink: #8ab6ff;
-  --on-accent: #06060a;
-  --inv-ground: #f5f5f7;
+  --rule-2: #34343b;
+  --accent: #ffffff;
+  --accent-ink: #d6d6db;
+  --on-accent: #0a0a0b;
+  --inv-ground: #f2f2f4;
   --inv-ink: #0a0a0b;
-  --inv-ink-2: #4a4a51;
-  --inv-rule: #dedee3;
-  --inv-accent: #0a5cff;
+  --inv-ink-2: #4a4a50;
+  --inv-rule: #dcdce1;
+  --inv-accent: #0a0a0b;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -149,8 +151,8 @@ img { max-width: 100%; }
   transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
 }
 .btn:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
-.btn--ghost { background: transparent; color: var(--accent); border-color: var(--rule-2); }
-.btn--ghost:hover { background: transparent; border-color: var(--accent); color: var(--accent); }
+.btn--ghost { background: transparent; color: var(--ink); border-color: var(--rule-2); }
+.btn--ghost:hover { background: transparent; border-color: var(--ink); color: var(--ink); }
 .btn--sm { padding: 0.42rem 1.05rem; font-size: 0.88rem; }
 .btnRow { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 2.2rem; }
 .center .btnRow { justify-content: center; }
@@ -168,14 +170,9 @@ img { max-width: 100%; }
   font-weight: 700; font-size: 1.02rem; letter-spacing: -0.02em; text-decoration: none;
   display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap;
 }
-.brandMark {
-  width: 1.05rem; height: 1.05rem; border-radius: 50%;
-  background: var(--ink); display: inline-block; position: relative;
-}
-.brandMark::after {
-  content: ""; position: absolute; inset: 0.3rem auto auto 0.3rem;
-  width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--paper);
-}
+.brand svg { display: block; flex: none; }
+.brandThin { font-weight: 500; color: var(--muted); margin-left: 0.28em; }
+
 .navLinks { display: none; gap: 2rem; align-items: center; }
 @media (min-width: 54rem) { .navLinks { display: flex; } }
 .navLinks a { text-decoration: none; font-size: 0.92rem; color: var(--ink-2); transition: color 0.15s; }
@@ -211,6 +208,9 @@ img { max-width: 100%; }
 .panel--dark .claimPoints li { color: var(--inv-ink-2); border-color: var(--inv-rule); }
 .panel--dark .claimFigure { color: var(--inv-ink); }
 .panel--dark .claimFigure span { color: var(--inv-ink-2); }
+.panel--dark .btn { background: var(--inv-accent); border-color: var(--inv-accent); color: var(--inv-ground); }
+.band .btn { background: var(--inv-accent); border-color: var(--inv-accent); color: var(--inv-ground); }
+.band .btn:hover { opacity: 0.86; }
 
 .claim { display: grid; gap: clamp(2.5rem, 5vw, 4.5rem); align-items: center; }
 @media (min-width: 62rem) { .claim { grid-template-columns: 1.15fr 0.85fr; } }
@@ -292,7 +292,7 @@ img { max-width: 100%; }
 .barName { font-weight: 600; font-size: 0.98rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .barName small { font-weight: 400; color: var(--muted); font-size: 0.84rem; font-family: var(--font-mono), monospace; }
 .track { height: 0.6rem; background: var(--rule); border-radius: 999px; margin-top: 0.6rem; overflow: hidden; }
-.fill { height: 100%; border-radius: 999px; background: var(--rule-2); }
+.fill { height: 100%; border-radius: 999px; background: var(--muted); }
 .fill--accent { background: var(--accent); }
 .barVal { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .method { font-size: var(--step--1); color: var(--muted); margin-top: 1.8rem; max-width: 56ch; }

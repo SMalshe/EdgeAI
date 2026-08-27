@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Wordmark } from "./Logo";
 import { company, nav } from "@/content/site";
 
 /* Shared page furniture: the bar at the top, the closing call to action, and
@@ -9,8 +10,7 @@ export function Nav() {
     <header className="nav">
       <div className="wrap navInner">
         <Link className="brand" href="/">
-          <span className="brandMark" aria-hidden="true" />
-          {company.name}
+          <Wordmark />
         </Link>
         <nav className="navLinks" aria-label="Main">
           {nav.map((item) => (
@@ -78,8 +78,7 @@ export function Footer() {
         <div className="footerGrid">
           <div>
             <Link className="brand" href="/">
-              <span className="brandMark" aria-hidden="true" />
-              {company.name}
+              <Wordmark />
             </Link>
             <p style={{ marginTop: "0.9rem", color: "var(--muted)", fontSize: "0.94rem", maxWidth: "22ch" }}>
               {company.what}
