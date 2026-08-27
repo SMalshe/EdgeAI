@@ -3,8 +3,8 @@ import { Band, PageHead } from "@/components/Chrome";
 import { solutions } from "@/content/site";
 
 export const metadata: Metadata = {
-  title: "Solutions",
-  description: "Assistants built around the work your team already repeats.",
+  title: "Applications",
+  description: "The office work this assistant is built to take on.",
 };
 
 export default function Solutions() {

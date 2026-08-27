@@ -23,7 +23,7 @@ export const company = {
 
 export const nav = [
   { label: "Product", href: "/product" },
-  { label: "Solutions", href: "/solutions" },
+  { label: "Applications", href: "/applications" },
   { label: "Security", href: "/security" },
   { label: "Company", href: "/company" },
 ];
@@ -97,21 +97,21 @@ export const home = {
   },
 
   steps: {
-    kicker: "How we work",
-    headline: "We fit it to your business.",
-    body: "The software is free. What we do is make it useful for the specific work your team repeats.",
+    kicker: "Working together",
+    headline: "How a first build would go.",
+    body: "The software is free and finished enough to use. What we would add is the part that makes it fit the specific work your team repeats.",
     items: [
       {
-        title: "We learn the work",
+        title: "Learn the work",
         body: "A short session on the tasks your team repeats — the reports, the scheduling, the follow-ups.",
       },
       {
-        title: "We build the assistant",
-        body: "We connect it to the tools you already use and teach it your formats, names and rules.",
+        title: "Build the assistant",
+        body: "Connect it to the tools you already use, and teach it your formats, names and rules.",
       },
       {
-        title: "We install and stay on",
-        body: "It runs on your hardware. We keep improving it as your work changes.",
+        title: "Install it on your hardware",
+        body: "It runs in your office, and we would keep shaping it as the work changes.",
       },
     ],
   },
@@ -201,15 +201,15 @@ export const product = {
 
 export const solutions = {
   hero: {
-    kicker: "Solutions",
-    headline: "Built for the work your team repeats.",
-    sub: "We look at what your people do every week and build an assistant that does those jobs the way you already do them.",
+    kicker: "Applications",
+    headline: "The work this is built to take on.",
+    sub: "These are the jobs the assistant is designed for — ordinary, repeated office work that a small business does every week. Each one is something it can be pointed at.",
   },
 
   industries: [
     {
       title: "Professional services",
-      body: "Client updates, meeting notes into follow-ups, recurring reports — quick work that is easy to let slide.",
+      body: "Client updates, meeting notes turned into follow-ups, recurring reports — quick work that is easy to let slide.",
       examples: [
         "Turn a meeting into a summary and a follow-up email",
         "Assemble the monthly client report",
@@ -227,7 +227,7 @@ export const solutions = {
     },
     {
       title: "Clinics and practices",
-      body: "Confidential work that needs to stay inside the practice, handled on the practice's own machines.",
+      body: "Confidential work that needs to stay inside the practice, handled on the practice\u2019s own machines.",
       examples: [
         "Sort and file incoming documents",
         "Draft routine correspondence",
@@ -247,12 +247,12 @@ export const solutions = {
 
   custom: {
     kicker: "Built to fit",
-    headline: "If it has a way in, we can connect it.",
-    body: "Most of what we build is the part between the assistant and your systems: ready-made connections for mail and calendars, and custom ones for the software your industry runs on.",
+    headline: "If it has a way in, it can be connected.",
+    body: "The assistant already speaks to mail, calendars and folders. The work of a deployment is the rest: shaping it around your formats and rules, and building connections to the software your industry runs on.",
     points: [
       "Your formats, your names, your house style",
       "Rules for what it handles alone and what comes to a person",
-      "Custom connections to the systems you already run",
+      "New connections to the systems you already run",
       "Changes as your process changes",
     ],
   },
@@ -306,13 +306,13 @@ export const companyPage = {
   hero: {
     kicker: "Company",
     headline: "We started by asking local businesses what they needed.",
-    sub: "The businesses with the most to gain from AI are often the ones whose documents need to stay in the building. That is who we build for.",
+    sub: "The businesses with the most to gain from AI are often the ones whose documents need to stay in the building. We built the software first, and we are looking for the first offices to put it in.",
   },
 
   story: [
     "We began as a team of four software engineers at UW–Madison, working on a question that kept coming up: what would it take to run a genuinely useful assistant on hardware a small business already owns?",
     "The answer turned out to be a control layer around the model — code that checks each action before it runs and verifies the result afterwards. We measured it blind across 240 runs, and it took the same model from finishing 43% of tasks to 67%.",
-    "To find out what people actually needed, we emailed around a hundred local businesses, met the ones who replied, and built with them rather than for them. That is still how we work.",
+    "To find out what people actually needed, we emailed around a hundred local businesses and met the ones who replied — a coworking operator, among others — and shaped the product around what they described. The software is built and measured. What comes next is putting it into its first offices, which is the part we are looking for now.",
   ],
 
   values: [
@@ -326,7 +326,7 @@ export const companyPage = {
     },
     {
       title: "Built with, not for",
-      body: "Every deployment starts with watching how the work is really done, not with a feature list.",
+      body: "A build starts with watching how the work is really done, rather than with a feature list.",
     },
   ],
 };
@@ -341,7 +341,7 @@ export const contact = {
   },
   expect: [
     { title: "A conversation, not a pitch", body: "Half an hour on how the work is done now." },
-    { title: "A working demo", body: "We build a first version on your tasks and show you it running." },
+    { title: "A working demo", body: "We will build a first version on your tasks and show you it running." },
     {
       title: "A straight answer",
       body: "We will tell you plainly which of your tasks this suits best.",

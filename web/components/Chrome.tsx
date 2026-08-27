@@ -94,7 +94,7 @@ export function Footer() {
                 <Link href="/security">Security</Link>
               </li>
               <li>
-                <Link href="/solutions">Solutions</Link>
+                <Link href="/applications">Applications</Link>
               </li>
             </ul>
           </div>

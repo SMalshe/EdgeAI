@@ -36,8 +36,8 @@ export default function Company() {
       </div>
 
       <Band
-        heading="We are taking on new clients."
-        body="If your work needs to stay inside the building, we would like to hear about it."
+        heading="We are looking for our first offices."
+        body="If your work needs to stay inside the building, we would like to hear about it — and to build the first version around it."
         cta={{ label: "Get in touch", href: "/contact" }}
       />
     </>
