@@ -5,7 +5,7 @@ cssclasses: [topic-core]
 
 # Self-Tuning
 
-[tuner.py](../standalone/harness/tuner.py) — the harness reading its own run
+[tuner.py](../harness/tuner.py) — the harness reading its own run
 logs and moving one [[Harness Profiles|profile]] knob at a time.
 
 > The profile table already changed over time; it just changed by hand. The 8B's
@@ -99,7 +99,7 @@ fixed operator table buy most of it for nothing.
 ## Status
 
 The loop is built and tested (20 tests in
-[tests/test_tuner.py](../standalone/tests/test_tuner.py)); it has **not yet
+[tests/test_tuner.py](../tests/test_tuner.py)); it has **not yet
 tuned anything**, because the 13 run logs on disk predate the `metrics` block
 and are skipped rather than guessed at. A missing counter is not a zero. It
 starts learning from the next run.

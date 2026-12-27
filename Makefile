@@ -86,18 +86,18 @@ npu-up: ## Serve the model on the Hexagon NPU via GenieX (:18181)
 	@try { $$null = Invoke-WebRequest http://127.0.0.1:18181/v1/models -TimeoutSec 2 -UseBasicParsing; Write-Host "geniex already up on :18181" } catch { Start-Process geniex -ArgumentList 'serve','--compute','$(COMPUTE)','--nctx','$(NCTX)' -WindowStyle Hidden; Write-Host "geniex serve started on :18181 (--compute $(COMPUTE) --nctx $(NCTX))" }
 
 shim: ## Ollama-API shim in front of GenieX (:11434) - stop Ollama first
-	@Set-Location standalone; & "$(PY)" -m npu.ollama_shim
+	@& "$(PY)" -m npu.ollama_shim
 
 lab: ## Agent Lab in a desktop window (falls back to the browser)
-	@Set-Location standalone; & "$(PY)" -m webui.app
+	@& "$(PY)" -m webui.app
 
 web: ## Agent Lab in a browser tab instead of a window
-	@Set-Location standalone; & "$(PY)" -m webui.server
+	@& "$(PY)" -m webui.server
 
 run: ## Run the agent headless. Override with TASK="..."
-	@& "./run.ps1" "$(TASK)"
+	@& "./agents/8b/run.ps1" "$(TASK)"
 
 mcp-test: ## Assert the MCP safety guarantees (no credentials needed)
-	@Set-Location standalone; & "$(PY)" -m mcp.test_bridge
+	@& "$(PY)" -m mcp.test_bridge
 
 .PHONY: help doctor pydeps model ollama-up npu-pull npu-up shim lab web run mcp-test

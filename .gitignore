@@ -18,8 +18,8 @@ Thumbs.db
 notes/.obsidian/workspace.json
 
 # --- Agent run artifacts (state, not source) ---
-standalone/agents/*/workspace/
-standalone/agents/*/logs/
+agents/*/workspace/
+agents/*/logs/
 runs/*
 !runs/.gitkeep
 *.log
@@ -34,14 +34,14 @@ runs/*
 *.gguf
 
 # --- Conversation threads (local, not source) ---
-standalone/agents/*/chat/
+agents/*/chat/
 
 # --- Benchmark transcripts (large; results.jsonl and report.md are kept) ---
-standalone/bench/results/*/transcripts/
+bench/results/*/transcripts/
 
 # --- Fine-tuning work (data, adapters, fused weights) ---
-standalone/distill/work/
+distill/work/
 
 # --- Tool-router data and weights (regenerated from seeds; reports are kept) ---
-standalone/routing/work/*/data/
-standalone/routing/work/*/models/
+routing/work/*/data/
+routing/work/*/models/

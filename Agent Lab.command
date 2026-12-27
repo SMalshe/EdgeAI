@@ -1,7 +1,7 @@
 #!/bin/bash
 # Double-click (macOS) or run from a terminal to open the Agent Lab in a browser.
 # Everything stays on this machine: the server binds loopback only.
-cd "$(dirname "$0")/standalone" || exit 1
+cd "$(dirname "$0")" || exit 1
 
 PY=${PYTHON:-python3}
 command -v "$PY" >/dev/null 2>&1 || PY=python
@@ -10,7 +10,7 @@ command -v "$PY" >/dev/null 2>&1 || {
 
 if ! "$PY" -c "import requests, pptx, openpyxl" >/dev/null 2>&1; then
   echo "Installing the agent's Python packages (one time)..."
-  "$PY" -m pip install --quiet -r ../requirements.txt || {
+  "$PY" -m pip install --quiet -r requirements.txt || {
     echo; echo "Install failed. Run:  $PY -m pip install -r requirements.txt"
     read -r; exit 1; }
 fi

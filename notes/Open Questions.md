@@ -10,9 +10,9 @@ executing the agent.
 ## Run-log numbering collides in the CLI
 
 The app numbers runs from the highest existing index
-(`next_run_index()` in [webui/runner.py](../standalone/webui/runner.py)), but
+(`next_run_index()` in [webui/runner.py](../webui/runner.py)), but
 the CLI still uses `n = len(os.listdir(log_dir)) + 1` in
-[run_agent.py](../standalone/agents/8b/run_agent.py). That counts *files*, not
+[run_agent.py](../agents/8b/run_agent.py). That counts *files*, not
 runs: with [[Model Tiers|--tiers]], `model_calls.jsonl` takes a slot, and after
 a deleted log the next run silently overwrites an existing `run_NNN.json`. The
 CLI should call the same helper.
@@ -20,7 +20,7 @@ CLI should call the same helper.
 ## Unknown flags become task text
 
 `parse_flags()` appends anything unrecognised to the task
-([run_agent.py](../standalone/agents/8b/run_agent.py)), so `--tier` (typo) is
+([run_agent.py](../agents/8b/run_agent.py)), so `--tier` (typo) is
 not an error: it becomes part of the prompt. Cheap fix: reject leading-`--`
 tokens.
 
@@ -59,10 +59,10 @@ the web UI's hooks share the same constraint.
 
 ## Resolved
 
-- **Two copies of the agent folder.** The root-level runner moved to `legacy/`;
-  `standalone/agents/8b/` is the only runnable copy.
+- **Two copies of the agent folder.** The unused root-level copy was deleted;
+  `agents/8b/` is the only runnable copy.
 - **The deny-list did nothing on macOS.** `_default_deny()` in
-  [fs_tools.py](../standalone/harness/fs_tools.py) now follows the platform and
+  [fs_tools.py](../harness/fs_tools.py) now follows the platform and
   derives the project paths from `__file__`.
 - **The verifier failed open silently.** The fallback verdict now carries an
   `unverified` reason in the episode log.

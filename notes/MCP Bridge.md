@@ -5,7 +5,7 @@ cssclasses: [topic-safety]
 
 # MCP Bridge
 
-[mcp_bridge.py](../standalone/harness/mcp_bridge.py), ~380 lines — the protocol
+[mcp_bridge.py](../harness/mcp_bridge.py), ~380 lines — the protocol
 layer. It was written before anything called it; [[Real Accounts]] is the
 configuration and the call sites that turned it on.
 

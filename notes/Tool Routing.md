@@ -5,7 +5,7 @@ cssclasses: [topic-core]
 
 # Tool Routing
 
-[toolrouter.py](../standalone/harness/toolrouter.py) — the model sees the tools
+[toolrouter.py](../harness/toolrouter.py) — the model sees the tools
 the task needs, and can ask for the rest.
 
 > The context window is the budget. Every tool in the registry spends some of it
@@ -79,7 +79,7 @@ the roots, because with several there is no single "here".
 
 ### Every calendar at once
 
-[calendars.py](../standalone/harness/calendars.py) injects one extra tool,
+[calendars.py](../harness/calendars.py) injects one extra tool,
 `list_events_all`, **only when more than one calendar is registered** — a second
 tool that duplicates an existing one is a way for a small model to get the call
 wrong, not a convenience.
@@ -105,13 +105,13 @@ trusting it on a real account.
 
 ## Choosing again at every step
 
-[injection.py](../standalone/harness/injection.py) is a separate experiment, off
+[injection.py](../harness/injection.py) is a separate experiment, off
 by default: a trained router picks the tools before **every** model call, from
 what the run has seen so far, and a hidden tool does not run even if the model
 names it. That is the opposite of name recovery above, on purpose. If hidden
 tools still ran, the experiment would measure prompt length, not selection. The
 two cannot be on together. See
-[plan 7](../future%20plans/7%20-%20Probabilistic%20tool%20injection.md).
+[plan 7](../docs/plans/7-probabilistic-tool-injection.md).
 
 ## Related
 

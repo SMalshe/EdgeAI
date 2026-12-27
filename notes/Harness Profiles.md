@@ -5,7 +5,7 @@ cssclasses: [topic-core]
 
 # Harness Profiles
 
-[profiles.py](../standalone/harness/profiles.py) — one frozen dataclass per
+[profiles.py](../harness/profiles.py) — one frozen dataclass per
 model size. The harness engine is one codebase; the profile is the set of knobs
 that governs it.
 
@@ -13,7 +13,7 @@ that governs it.
 > succeed differently.
 
 The runner resolves and installs it before the loop starts
-([run_agent.py:133-135](../standalone/agents/8b/run_agent.py)):
+([run_agent.py](../agents/8b/run_agent.py)):
 
 ```python
 profile = profiles.for_model(cfg["model"], cfg.get("harness"))
@@ -69,13 +69,13 @@ The curve is not monotonic. Scaffolding is not a ladder you climb — a 1B and a
 
 ## Resolution order
 
-`for_model(tag, override)` ([profiles.py:153](../standalone/harness/profiles.py#L153)):
+`for_model(tag, override)` ([profiles.py](../harness/profiles.py)):
 
 1. exact tag match
 2. same base family — `llama3.2:1b-instruct-q4` finds `llama3.2:1b`'s family
 3. `DEFAULT`, so an unrecognised model still runs
 
-A `harness` block in [config.json](../standalone/agents/8b/config.json) then patches individual
+A `harness` block in [config.json](../agents/8b/config.json) then patches individual
 fields, filtered against the dataclass so an unknown key is ignored rather than
 crashing. This folder's config sets none, so `llama3.1:8b` gets stock
 **balanced**.

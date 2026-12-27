@@ -6,20 +6,20 @@ tags: [howto]
 
 ## Where it lives
 
-[run_agent.py](../standalone/agents/8b/run_agent.py) computes its import root as
+[run_agent.py](../agents/8b/run_agent.py) computes its import root as
 `dirname(dirname(HERE))`: it expects to sit at `<project>/agents/<size>/` with
-`<project>/harness/` beside it, which is `standalone/`. The older flat copy that
-used to sit at the repository root is now in `legacy/` and is not runnable.
+`<project>/harness/` beside it, which is the repository root. The older flat copy that
+used to sit at the repository root could never run and was deleted.
 
 ## Invoking it
 
 ```bash
-cd standalone/agents/8b
+cd agents/8b
 python3 run_agent.py "Find a free hour on Thursday and book it as Deep work"
 python3 run_agent.py            # interactive prompt
 ```
 
-[run.ps1](../standalone/agents/8b/run.ps1) is the Windows wrapper. It pins the
+[run.ps1](../agents/8b/run.ps1) is the Windows wrapper. It pins the
 interpreter of the original lab machine (`C:\Users\Lab User\SAIL\python`), so
 on any other Windows machine call `run_agent.py` directly as above.
 
@@ -51,9 +51,9 @@ A healthy run prints, before any model call:
 ```
 
 Those numbers come from the `llama3.1:8b` entry in
-[profiles.py:119-126](../standalone/harness/profiles.py#L119-L126) — see
+[profiles.py](../harness/profiles.py) — see
 [[Harness Profiles]]. If the endpoint is not loopback the runner asserts out
-before any of it ([run_agent.py:129](../standalone/agents/8b/run_agent.py)).
+before any of it ([run_agent.py](../agents/8b/run_agent.py)).
 
 ## What to expect at 8B
 

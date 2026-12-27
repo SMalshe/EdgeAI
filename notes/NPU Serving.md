@@ -51,7 +51,7 @@ Ollama's. So the work splits cleanly:
 ```
 
 **The shim is the whole integration.** No agent code changes, no webui changes.
-It lives at `standalone/npu/ollama_shim.py` — recovered from `b3c948f`, where it
+It lives at `npu/ollama_shim.py` — recovered from `b3c948f`, where it
 had been deleted in `0af900a`, then repointed at GenieX. It handles the
 translation the harness needs: `options.num_predict` → `max_tokens`,
 `format: "json"` → `response_format`, SSE → Ollama's NDJSON,
@@ -122,7 +122,7 @@ Take this only if A and B both fail to produce a usable model.
 ## 4. Phased plan
 
 **Phase 0 — restore the adapter.** Recover `ollama_shim.py` into
-`standalone/npu/`. Verify against Ollama itself first: point the shim at a
+`npu/`. Verify against Ollama itself first: point the shim at a
 dummy OpenAI endpoint and confirm the harness still completes a run. *This
 phase is testable with no NPU involved.*
 

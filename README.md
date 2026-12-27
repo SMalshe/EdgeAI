@@ -12,7 +12,7 @@ The question the project exists to test:
 > The model is not the agent. The model is one component inside a loop that
 > supplies the structure, the checking, and the memory.
 
-[`harness/agent.py`](standalone/harness/agent.py) holds two loops over the same
+[`harness/agent.py`](harness/agent.py) holds two loops over the same
 tools and the same LLM-call budget: `run_raw`, a model wired to tools naively,
 and `run_harness`, the same skeleton plus ten pieces of scaffolding. Across 240
 paired, order-balanced, blind-graded runs, the harness took the same model from
@@ -21,7 +21,7 @@ method and the figures; [`notes/Raw vs Harness.md`](notes/Raw%20vs%20Harness.md)
 explains what keeps the comparison fair.
 
 The code that produced those figures is not in this repository.
-[`standalone/bench/`](standalone/bench/) is its replacement, built to answer
+[`bench/`](bench/) is its replacement, built to answer
 what the original could not: whether the harness beats the baselines people
 actually build, which of its parts earn their place, whether the gain holds on
 tasks it was never tuned against, and how reliably it holds. It has not been
@@ -44,13 +44,13 @@ If you would rather do it yourself:
 
 ```bash
 python3 -m pip install -r requirements.txt
-cd standalone && python3 -m webui.app
+python3 -m webui.app
 ```
 
 Or run a single task from the command line:
 
 ```bash
-python3 standalone/agents/8b/run_agent.py "Find a free hour on Thursday and book it as Deep work"
+python3 agents/8b/run_agent.py "Find a free hour on Thursday and book it as Deep work"
 ```
 
 The app binds to loopback only, so it is reachable from this computer and
@@ -62,23 +62,23 @@ CPU, so expect tens of seconds per step rather than an instant answer.
 Run the tests with:
 
 ```bash
-cd standalone && python3 -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
 
 Run the benchmark with:
 
 ```bash
-cd standalone && python3 -m bench run --model llama3.1:8b
+python3 -m bench run --model llama3.1:8b
 ```
 
 It uses Ollama unless you add `--provider groq`, which runs the model on Groq
-and needs `GROQ_API_KEY` (see the [bench README](standalone/bench/README.md)).
+and needs `GROQ_API_KEY` (see the [bench README](bench/README.md)).
 
-Each of the six [future plans](future%20plans/README.md) is one command. The dry
+Each of the six [future plans](docs/plans/README.md) is one command. The dry
 run shows what it will do, what it costs and what you still need to install:
 
 ```bash
-cd standalone && python3 -m bench plan 1 --dry-run
+python3 -m bench plan 1 --dry-run
 ```
 
 ---
@@ -87,20 +87,20 @@ cd standalone && python3 -m bench plan 1 --dry-run
 
 | Folder | What it holds |
 |---|---|
-| [`standalone/`](standalone/) | The agent: the harness, the tools, the desktop app, the tests. This is the code that runs. |
-| [`notes/`](notes/) | The design and research notes, as an Obsidian vault. Why each part works the way it does. Start at [`Home.md`](Home.md). |
+| [``](./) | The agent: the harness, the tools, the desktop app, the tests. This is the code that runs. |
+| [`notes/`](notes/) | The design and research notes, as an Obsidian vault. Why each part works the way it does. Start at [`Home.md`](notes/Home.md). |
 | [`docs/`](docs/) | The EdgeHarness project deck, the source of the benchmark figures. |
-| [`demo/`](demo/) | The demo recording and the scripts that drive it. |
+| [`demo/`](docs/demo/) | The demo recording and the scripts that drive it. |
 | [`legacy/`](legacy/) | The superseded first version of the agent. Nothing here is on a code path. |
-| [`future plans/`](future%20plans/) | Six research plans, their code built, each run with `python3 -m bench plan N`. |
+| [`future plans/`](docs/plans/) | Six research plans, their code built, each run with `python3 -m bench plan N`. |
 
-Inside `standalone/`:
+Inside ``:
 
 | Path | What it holds |
 |---|---|
 | `harness/` | The loop, the tools, the profiles, the self-tuner, the MCP bridge |
-| `bench/` | The benchmark: generated tasks, state graders, baselines, ablations, statistics, τ-bench adapter, plan runner. See its [README](standalone/bench/README.md) |
-| `distill/` | Fine-tuning a small model on the harness's own passed runs (future plan 4). See its [README](standalone/distill/README.md) |
+| `bench/` | The benchmark: generated tasks, state graders, baselines, ablations, statistics, τ-bench adapter, plan runner. See its [README](bench/README.md) |
+| `distill/` | Fine-tuning a small model on the harness's own passed runs (future plan 4). See its [README](distill/README.md) |
 | `agents/8b/` | The runnable agent: `config.json`, `run_agent.py`, and its persistent state |
 | `webui/` | The desktop app (a local web server plus a static front end) |
 | `mcp/` | The registry of MCP servers for real Gmail / Outlook / Teams, and a self-test server |
@@ -133,7 +133,7 @@ run_agent.py                 agents/8b: config, flags, state paths, banner
   └─ harness/agent.py            run_raw() and run_harness(): the two loops
 ```
 
-[`run_agent.py`](standalone/agents/8b/run_agent.py) is a thin shell; only
+[`run_agent.py`](agents/8b/run_agent.py) is a thin shell; only
 `config.json` names the model. It:
 
 1. reads `config.json`, asserts the Ollama URL is local,
@@ -151,7 +151,7 @@ same task against the same state produce the same trajectory.
 
 ## 2. The loop, step by step
 
-`run_harness()` in [`harness/agent.py`](standalone/harness/agent.py). One tool call
+`run_harness()` in [`harness/agent.py`](harness/agent.py). One tool call
 per model reply, JSON only.
 
 ```mermaid
@@ -226,7 +226,7 @@ turns.
 ## 3. The tools
 
 Simulated-office mode (the default) exposes 16 tools from
-[`harness/tools.py`](standalone/harness/tools.py):
+[`harness/tools.py`](harness/tools.py):
 
 `list_emails` · `read_email` · `send_email` · `list_events` · `add_event` ·
 `update_event` · `cancel_event` · `send_message` · `set_reminder` ·
@@ -245,7 +245,7 @@ instead.
 
 ## 4. State that survives between runs
 
-All under `standalone/agents/8b/`:
+All under `agents/8b/`:
 
 | path | contents |
 |---|---|
@@ -272,8 +272,8 @@ agent.
 Claude-Code style. Repeat it for several folders; each stays its own sandbox.
 
 ```bash
-python3 standalone/agents/8b/run_agent.py --root ~/sandbox "Tidy these notes into folders"
-python3 standalone/agents/8b/run_agent.py --root . --shell "What changed in this project today?"
+python3 agents/8b/run_agent.py --root ~/sandbox "Tidy these notes into folders"
+python3 agents/8b/run_agent.py --root . --shell "What changed in this project today?"
 ```
 
 Tools added: `list_dir`, `read_file`, `write_file`, `append_file`,
@@ -282,7 +282,7 @@ The simulated office tools are dropped in this mode (a fake inbox is a known
 distraction), leaving the file tools plus `think`, `save_memory`,
 `recall_memories`, `done`.
 
-Guardrails in [`harness/fs_tools.py`](standalone/harness/fs_tools.py): every path is
+Guardrails in [`harness/fs_tools.py`](harness/fs_tools.py): every path is
 resolved against the root and must stay inside it (`..`, absolute paths and
 variable expansion are all blocked after resolution); a platform-aware deny-list
 keeps the OS directories, the Python interpreter, and this project's `harness/`
@@ -298,17 +298,17 @@ the first attempt. It still gets a sandbox, not your home folder.
 ## 6. Real accounts
 
 `--mcp` connects Gmail, Outlook or Teams through off-the-shelf MCP servers
-listed in [`mcp/servers.json`](standalone/mcp/servers.json). Inference stays
+listed in [`mcp/servers.json`](mcp/servers.json). Inference stays
 local; the tool calls themselves go to Google or Microsoft.
 
 ```bash
-python3 standalone/agents/8b/run_agent.py --mcp gmail,ms365 "Draft a reply to the budget thread"
-python3 standalone/agents/8b/run_agent.py --mcp-help
+python3 agents/8b/run_agent.py --mcp gmail,ms365 "Draft a reply to the budget thread"
+python3 agents/8b/run_agent.py --mcp-help
 ```
 
 Draft mode is the default: tools that transmit to a person are never shown to
 the model, and every write is confirmed. `--mcp-live` allows sends. See
-[`mcp/README.md`](standalone/mcp/README.md) and
+[`mcp/README.md`](mcp/README.md) and
 [`notes/Real Accounts.md`](notes/Real%20Accounts.md).
 
 ---
@@ -316,7 +316,7 @@ the model, and every write is confirmed. `--mcp-live` allows sends. See
 ## 7. Model tiers
 
 `--tiers` routes calls through
-[`harness/model_router.py`](standalone/harness/model_router.py). Each call carries a
+[`harness/model_router.py`](harness/model_router.py). Each call carries a
 role (`driver` chooses the next tool, `router` plans, `verifier` runs the
 pre-`done` check) and the default lineup points all three at the agent's
 model, so **exactly one model stays resident in RAM**. A `deep` tier is declared
@@ -325,9 +325,9 @@ automatically. Per-tier token and latency totals print at the end and append to
 `logs/model_calls.jsonl`.
 
 ```bash
-python3 standalone/agents/8b/run_agent.py --tiers "Summarise the README and write a one-line TODO file"
-python3 standalone/agents/8b/run_agent.py --tiers --small llama3.2:3b "..."   # 3B plans and verifies; 2 models resident
-python3 standalone/agents/8b/run_agent.py --tiers --deep qwen2.5:32b "..."    # heavier on-demand tier
+python3 agents/8b/run_agent.py --tiers "Summarise the README and write a one-line TODO file"
+python3 agents/8b/run_agent.py --tiers --small llama3.2:3b "..."   # 3B plans and verifies; 2 models resident
+python3 agents/8b/run_agent.py --tiers --deep qwen2.5:32b "..."    # heavier on-demand tier
 ```
 
 `--small llama3.2:3b` is the most useful variant: planning and verification
@@ -342,13 +342,12 @@ the seam where a `llama-server` backend plus trained GGUF adapters plugs in.
 
 ## 8. Self-tuning
 
-[`harness/tuner.py`](standalone/harness/tuner.py) reads the agent's own run logs,
+[`harness/tuner.py`](harness/tuner.py) reads the agent's own run logs,
 maps the failure pattern to at most one bounded profile change, writes it to
 `config.json`, and reverts it if the runs after it score worse. No model call
 is involved. See [`notes/Self-Tuning.md`](notes/Self-Tuning.md).
 
 ```bash
-cd standalone
 python3 -m harness.tuner --agent agents/8b            # report only
 python3 -m harness.tuner --agent agents/8b --apply    # judge, then step
 ```

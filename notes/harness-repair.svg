@@ -119,5 +119,5 @@ in Python at no cost and which spend an LLM call on corrective feedback.</desc>
 <text class="dim" x="510" y="564" font-size="12">not given more compute &#8212; it spends the same budget on</text>
 <text class="dim" x="510" y="581" font-size="12">fewer wasted turns.</text>
 
-<text class="faint mono" x="510" y="628" font-size="10.5">standalone/harness/agent.py</text>
+<text class="faint mono" x="510" y="628" font-size="10.5">harness/agent.py</text>
 </svg>
