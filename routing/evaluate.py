@@ -33,6 +33,7 @@ def score_table(router, records, names=None):
 
 
 def _labels(records, names):
+    """Per record: the column of the tool chosen, and of every tool that would also do."""
     at = {n: i for i, n in enumerate(names)}
     target = np.array([at[r["target_tool"]] for r in records])
     ok = np.zeros((len(records), len(names)), bool)
@@ -65,6 +66,7 @@ def cluster_ci(values, groups, reps=1000, seed=0):
 
 
 def ranking(router, records, names=None, scored=None):
+    """How well a router ranks the right tool, with intervals over scenarios."""
     names, S = scored or score_table(router, records, names)
     target, ok = _labels(records, names)
     groups = [r["scenario_id"] for r in records]
@@ -87,6 +89,7 @@ def ranking(router, records, names=None, scored=None):
 
 
 def calibration(S, target, names, bins=10):
+    """Whether a router's probabilities mean what they say."""
     P = np.where(np.isfinite(S), S, 0)
     P = P / P.sum(1, keepdims=True)
     n = np.arange(len(P))
@@ -192,6 +195,7 @@ def fit_threshold(router, records, target_coverage=0.95):
 
 
 def _threshold(P, records, names, w, target_coverage):
+    """The smallest probability mass that keeps a useful tool in view often enough."""
     _, ok = _labels(records, names)
     order = np.argsort(-P, axis=1, kind="stable")
     sorted_p = np.take_along_axis(P, order, 1)
@@ -225,12 +229,15 @@ def calibrate_left_out(router, left_out, target_coverage=0.95):
 # ------------------------------------------------------------------ tables ---
 
 def pct(x):
+    """A share as a percentage."""
     return f"{100 * x:.1f}%"
 
 
 def ci(t):
+    """'estimate (low–high)' as percentages."""
     return f"{pct(t[0])} ({pct(t[1])}–{pct(t[2])})"
 
 
 def table(header, rows):
+    """A Markdown table."""
     return "\n".join(["| " + " | ".join(map(str, r)) + " |" for r in [header, ["---"] * len(header), *rows]])

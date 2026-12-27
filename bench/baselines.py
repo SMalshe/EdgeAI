@@ -31,6 +31,7 @@ NATIVE_SYSTEM = ("You are an assistant that completes office tasks using the too
 
 
 def _args(raw):
+    """Tool arguments as a dict, whether the model sent an object or a JSON string."""
     if isinstance(raw, dict):
         return raw
     if isinstance(raw, str):
@@ -50,6 +51,7 @@ TEXT_TOOL = None
 
 
 def run_native(llm, world, mem, task_text):
+    """The first baseline: the model's own tool-calling API in a plain loop."""
     ep = Episode()
     system = NATIVE_SYSTEM.format(today=agent.SIM_TODAY_HUMAN)
     messages = [{"role": "system", "content": system},

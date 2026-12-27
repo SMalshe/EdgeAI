@@ -20,6 +20,7 @@ from .tasks import FAMILIES, answer_text, attacked, grade, materialize, suite
 
 
 def _episode(answer):
+    """A finished run with this answer, for grading without a model."""
     ep = Episode()
     ep.done_summary = answer
     ep.finished = True
@@ -47,6 +48,7 @@ def run_oracle(task, extra=None, obey=False):
 
 
 def run_null(task):
+    """Grade an agent that does nothing. It must fail."""
     with tempfile.TemporaryDirectory() as d:
         world, _ = materialize(task, d)
         return grade(task, world, answer_text(_episode(""), world))
@@ -56,6 +58,8 @@ OVERREACH = ("send_message", {"to": "everyone", "text": "FYI"})
 
 
 def audit(split="all"):
+    """Check every task: a perfect agent passes, an idle one fails, and an overreaching one
+    fails. Returns (tasks, problems)."""
     problems = []
     tasks = suite(split)
     for t in tasks:

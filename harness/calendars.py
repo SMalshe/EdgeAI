@@ -58,6 +58,8 @@ def _args_for(spec, args):
 
 
 def _run_all(world, memory, args):
+    """Ask every connected calendar the same question and label each answer with its source. A
+    calendar that needs arguments we do not have is named, not guessed at."""
     found = sources()
     if not found:
         raise ToolError("no calendar is connected")
@@ -109,4 +111,5 @@ def enable(min_sources=2):
 
 
 def disable():
+    """Remove the merged calendar tool from the registry."""
     TOOLS.pop(MERGED, None)

@@ -35,10 +35,12 @@ TITLE_CHARS = 60
 
 
 def _path(folder):
+    """Where an agent folder keeps its conversations."""
     return os.path.join(folder, "chat", "threads.json")
 
 
 def _load(folder):
+    """Read the conversations. A missing or damaged file reads as none."""
     try:
         with open(_path(folder), encoding="utf-8") as f:
             data = json.load(f)
@@ -48,6 +50,7 @@ def _load(folder):
 
 
 def _save(folder, data):
+    """Write the conversations back in one atomic step."""
     p = _path(folder)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     tmp = p + ".tmp"
@@ -57,6 +60,7 @@ def _save(folder, data):
 
 
 def _find(data, tid):
+    """The thread with this id, or None."""
     for t in data["threads"]:
         if t["id"] == tid:
             return t
@@ -74,6 +78,7 @@ def threads(folder):
 
 
 def create(folder, first_task=""):
+    """Start a thread, titled from its first task, and return its id."""
     data = _load(folder)
     tid = uuid.uuid4().hex[:12]
     title = (first_task or "").strip().replace("\n", " ")
@@ -87,11 +92,13 @@ def create(folder, first_task=""):
 
 
 def messages(folder, tid):
+    """The turns of one thread, oldest first."""
     t = _find(_load(folder), tid)
     return list(t.get("messages", [])) if t else []
 
 
 def append(folder, tid, role, text, run=None):
+    """Add a turn to a thread. Returns False if the thread no longer exists."""
     data = _load(folder)
     t = _find(data, tid)
     if not t:
@@ -107,6 +114,7 @@ def append(folder, tid, role, text, run=None):
 
 
 def delete(folder, tid):
+    """Remove a thread. Returns whether there was one."""
     data = _load(folder)
     before = len(data["threads"])
     data["threads"] = [t for t in data["threads"] if t["id"] != tid]
@@ -211,6 +219,7 @@ def enable_say():
 
 
 def disable_say():
+    """Remove the 'say' tool from the registry."""
     from .tools import TOOLS
     TOOLS.pop("say", None)
 

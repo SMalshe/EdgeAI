@@ -65,6 +65,7 @@ class StateView:
     known: tuple = ()                # argument kinds seen so far, e.g. ("email_id",)
 
     def to_dict(self):
+        """Plain JSON form, as stored in step logs and training records."""
         d = asdict(self)
         d["history"] = [list(h) for h in self.history]
         d["known"] = list(self.known)
@@ -72,6 +73,7 @@ class StateView:
 
     @classmethod
     def from_dict(cls, d):
+        """Rebuild a view from its JSON form."""
         d = dict(d)
         d["history"] = tuple((str(t), bool(ok)) for t, ok in d.get("history", ()))
         d["known"] = tuple(d.get("known", ()))
@@ -90,6 +92,7 @@ class Tracker:
         self._learn(self.request)
 
     def _learn(self, text):
+        """Note which kinds of id or file name the run has now seen."""
         self.known |= {k for k, rx in _KNOWN.items() if rx.search(str(text))}
 
     def observe(self, name, args, ok, obs):
@@ -113,10 +116,12 @@ class Tracker:
         self.stalled += 1
 
     def view(self, step=0):
+        """The current state as an immutable StateView."""
         return StateView(self.request, step, self.budget, tuple(self.history), self.latest,
                          self.errors, self.rejected, self.stalled, tuple(sorted(self.known)))
 
     def clone(self):
+        """An independent copy, for continuing a run from a snapshot."""
         t = Tracker(self.request, self.budget)
         t.history, t.latest = list(self.history), self.latest
         t.errors, t.rejected, t.stalled = self.errors, self.rejected, self.stalled
@@ -175,6 +180,7 @@ class Policy:
 
     @staticmethod
     def _fit(names, limit):
+        """Keep names in order until their docs exceed the token limit; always at least one."""
         out, used = [], 0
         for n in names:
             used += schema_tokens([n])
@@ -197,6 +203,7 @@ class Fallback:
 
 @dataclass
 class Decision:
+    """Which tools one step showed, and the evidence behind the choice."""
     names: tuple                     # what the model sees, registry order
     selected: tuple                  # what the policy alone chose, best first
     reason: str
@@ -209,6 +216,7 @@ class Decision:
     error: str = ""
 
     def to_dict(self):
+        """Plain JSON form for the step log."""
         d = asdict(self)
         d["scores"] = {k: round(float(v), 5) for k, v in self.scores.items()}
         d["names"], d["selected"], d["pinned"] = map(list, (self.names, self.selected, self.pinned))
@@ -250,17 +258,20 @@ class Injector:
         self._reset()
 
     def _reset(self):
+        """Forget everything learned during the previous run."""
         self.level = self.full_count = 0
         self._pins, self._found = set(), set()
         self._missed, self._last = False, None
 
     def begin(self):
+        """Start a run with every authorized tool in view."""
         self._reset()
         if self.discover:
             TOOLS["discover_tools"] = self._discover_spec()
         self.names = tuple(self.authorized())
 
     def end(self):
+        """Remove the discovery tool this injector may have added."""
         TOOLS.pop("discover_tools", None)
 
     def authorized(self):
@@ -268,6 +279,7 @@ class Injector:
         return [n for n in TOOLS if self._limit is None or n in self._limit or n in CONTROLS]
 
     def available(self, name):
+        """Whether the model may call this tool in the current step."""
         return name in self.names
 
     def pin(self, names):
@@ -281,6 +293,8 @@ class Injector:
         self._missed = True
 
     def step(self, view):
+        """Choose the tools for the next model call: score them, apply the policy, widen if the
+        run is in trouble. A router that fails is recorded and never ends the run."""
         allowed = self.authorized()
         domain = domain_tools(allowed)
         pinned = tuple(n for n in domain if n in self._pins | self._found)
@@ -316,6 +330,8 @@ class Injector:
                         pinned, schema_tokens(self.names), ms, error)
 
     def _widen(self, view, ranked, chosen, reason, confidence, domain):
+        """Show more tools when the run is stuck, asked for a hidden one, or the router is
+        unsure: first twice as many, then all of them."""
         fb, why = self.fallback, ""
         if self._missed:
             why = "unavailable_tool"
@@ -338,6 +354,7 @@ class Injector:
 
     # ---- discovery, a separately measured intervention ----
     def _discover_spec(self):
+        """The optional discover_tools entry, which lets the model ask for a tool it cannot see."""
         from . import toolrouter
 
         def run(world, memory, args):
@@ -362,4 +379,5 @@ class FullRouter:
     probabilistic = True
 
     def scores(self, view, names):
+        """Every tool equally likely, which leaves all of them in view."""
         return {n: 1.0 / len(names) for n in names}

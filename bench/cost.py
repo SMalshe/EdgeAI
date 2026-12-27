@@ -28,18 +28,21 @@ class Player:
         self.wall = 0.0
 
     def _count(self, sent, reply):
+        """Add one call to the totals, at about four characters a token."""
         self.calls += 1
         self.prompt_tokens += len(json.dumps(sent, ensure_ascii=False)) // 4
         self.output_tokens += len(reply) // 4
         return reply
 
     def _step(self, advance=True):
+        """The next scripted tool call; the last one repeats."""
         step = self.script[min(self.i, len(self.script) - 1)]
         self.i += advance
         return step
 
     def chat(self, messages, force_json=False, num_predict=700, role=None,
              keep_alive=None, schema=None):
+        """Answer as a perfect agent would, in whatever shape was asked for."""
         props = (schema or {}).get("properties") or {}
         if role == "router":
             reply = {"steps": [{"tool": t, "what": "the next step"} for t, _ in self.script]}
@@ -56,6 +59,7 @@ class Player:
         return self._count(messages, json.dumps(reply, ensure_ascii=False))
 
     def chat_tools(self, messages, tools, num_predict=700, role=None, keep_alive=None):
+        """The same, for loops that use the tool-calling API."""
         tool, args = self._step()
         self._count([messages, tools], json.dumps([tool, args]))
         return {"content": "", "tool_calls": [{"function": {"name": tool, "arguments": args}}]}

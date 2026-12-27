@@ -16,11 +16,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from harness import agent, chat  # noqa: E402
 from harness.tools import TOOLS  # noqa: E402
 
-STANDALONE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def source(rel):
-    with open(os.path.join(STANDALONE, rel), encoding="utf-8") as f:
+    with open(os.path.join(PROJECT, rel), encoding="utf-8") as f:
         return f.read()
 
 

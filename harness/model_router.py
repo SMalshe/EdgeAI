@@ -49,6 +49,9 @@ def default_roles(base="llama3.1:8b", small=None, deep="qwen2.5:14b"):
 
 
 class ModelRouter:
+    """Sends each kind of call (driver, router, verifier) to the model configured for it. Used
+    in place of a single LLM; the agent loop cannot tell the difference."""
+
     def __init__(self, roles=None, num_ctx=8192, log_path=None, default_role="driver"):
         self.roles = roles or default_roles()
         self.num_ctx = num_ctx
@@ -60,12 +63,14 @@ class ModelRouter:
 
     # --- usage, aggregated across every tier so the budget check still works --
     def reset_usage(self):
+        """Zero the totals, for the start of a new run."""
         self.calls = 0
         self.prompt_tokens = 0
         self.output_tokens = 0
         self.wall = 0.0
 
     def _client(self, spec):
+        """One LLM client per model and keep-alive setting, created when first needed."""
         key = (spec["model"], spec.get("keep_alive", "30m"))
         if key not in self._clients:
             self._clients[key] = LLM(spec["model"], num_ctx=self.num_ctx,
@@ -78,6 +83,7 @@ class ModelRouter:
         return sorted({s["model"] for s in self.roles.values() if not s.get("on_demand")})
 
     def chat(self, messages, force_json=False, num_predict=None, role=None):
+        """Send one call to the model for this role, and log what it cost."""
         spec = self.roles.get(role) or self.roles[self.default_role]
         llm = self._client(spec)
         np = num_predict if num_predict is not None else spec.get("num_predict", 700)
@@ -110,6 +116,7 @@ class ModelRouter:
         return content
 
     def usage_by_role(self):
+        """Calls, tokens and time, totalled per role."""
         agg = {}
         for r in self.call_log:
             a = agg.setdefault(r["role"], {"calls": 0, "output_tokens": 0, "ms": 0, "model": r["model"]})

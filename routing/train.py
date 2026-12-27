@@ -30,10 +30,12 @@ LONG = 300
 
 
 def views_of(records):
+    """The StateViews inside a list of records."""
     return [StateView.from_dict(r["view"]) for r in records]
 
 
 def _net(torch, sizes, dropout):
+    """A plain feed-forward network of the given layer sizes."""
     nn, layers = torch.nn, []
     for i, (a, b) in enumerate(zip(sizes, sizes[1:])):
         layers.append(nn.Linear(a, b))

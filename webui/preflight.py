@@ -46,6 +46,7 @@ _LOCK = threading.Lock()
 
 
 def _missing(packages):
+    """The packages that cannot be imported, by their pip names."""
     out = []
     for module, pip_name in packages:
         try:
@@ -159,11 +160,13 @@ def ready(checks):
 # ------------------------------------------------------------------- fixes ---
 
 def _pip(args):
+    """Install with pip into the Python that is running the app."""
     return subprocess.run([sys.executable, "-m", "pip", "install", *args],
                           capture_output=True, text=True, timeout=600)
 
 
 def install_deps(optional=False):
+    """Install the required (or optional) packages, or raise with the end of pip's message."""
     names = [p for _, p in (OPTIONAL if optional else REQUIRED)]
     r = _pip(names)
     if r.returncode != 0:
@@ -204,6 +207,7 @@ def pull_model(tag):
 
 
 def _pull_worker(tag):
+    """Download a model through Ollama in the background, updating PULL as it goes."""
     try:
         r = requests.post(f"{OLLAMA_URL}/api/pull",
                           json={"model": tag, "stream": True},
@@ -239,6 +243,7 @@ FIXES = {
 
 
 def apply_fix(action, params=None):
+    """Run one of the setup screen's fixes by name."""
     if action not in FIXES:
         raise ValueError(f"unknown fix {action!r}")
     return FIXES[action](params or {})

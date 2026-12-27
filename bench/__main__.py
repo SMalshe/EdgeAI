@@ -25,6 +25,7 @@ from .tasks import FAMILIES, suite
 
 
 def _list(args):
+    """`bench list`: the task families, conditions and removable parts."""
     for split in ("dev", "heldout", "attack"):
         names = [n for n, f in FAMILIES.items() if f.split == split]
         print(f"{split} families: {', '.join(names)}")
@@ -47,6 +48,7 @@ def _list(args):
 
 
 def _audit(args):
+    """`bench audit`: check the graders. The exit status is 1 if any is wrong."""
     from .audit import audit
     tasks, problems = audit(args.split)
     for tid, what, why in problems:
@@ -61,6 +63,8 @@ SCHEMA_CONDITIONS = {"schema", "harness-schema", "harness-schema2", "shipped-sch
 
 
 def _groq_setup(args, names):
+    """Check the Groq model and return (conditions, client factory, manifest facts). Schema
+    conditions are dropped if Groq will not decode under the schemas."""
     from .groq import DEFAULT_MODEL, GroqLLM, check_model
     args.model = args.model or DEFAULT_MODEL
     check_model(args.model)
@@ -88,6 +92,7 @@ def _groq_setup(args, names):
 
 
 def _ollama_setup(args, names):
+    """The same for a local model, with escalation to a bigger one if asked."""
     from harness.llm import LLM
     if not args.model:
         raise SystemExit("--model is required with --provider ollama (e.g. llama3.1:8b)")
@@ -114,6 +119,7 @@ def _ollama_setup(args, names):
 
 
 def _models(args):
+    """The --model list; [None] stands for the provider's default."""
     return [m.strip() for m in (args.model or "").split(",") if m.strip()] or [None]
 
 
@@ -128,6 +134,7 @@ def _name(args, model):
 
 
 def _run(args):
+    """`bench run`: one experiment per model, then its report."""
     from .errors import Stop
     from .report import report
     from .runner import run
@@ -162,6 +169,7 @@ def _run(args):
 
 
 def _need_embedder(names):
+    """Stop before the first run if a condition needs an embedding model that is not there."""
     from harness import embed
     from .errors import Stop
     if EMBED_CONDITIONS & set(names) and embed.Embedder.if_available() is None:
@@ -170,11 +178,13 @@ def _need_embedder(names):
 
 
 def _compare(args):
+    """`bench compare`: one table over several experiments."""
     from .compare import compare
     print(compare(args.names, args.reference, args.name))
 
 
 def _routing(args):
+    """`bench routing`: measure tool routing and memory recall, without an agent."""
     from harness import embed
     from .routing import measure, render
     emb = embed.Embedder.if_available(args.embed_model)
@@ -192,6 +202,7 @@ def _routing(args):
 
 
 def _tau(args):
+    """`bench tau`: run the public benchmark τ-bench through the same loops."""
     from .errors import Stop
     from . import tau
     names = [n.strip() for n in args.conditions.split(",") if n.strip()]
@@ -214,17 +225,20 @@ def _tau(args):
 
 
 def _tau_report(args):
+    """`bench tau-report`: rewrite and print a τ-bench report."""
     from . import tau
     path = args.name if os.path.isdir(args.name) else os.path.join(tau.RESULTS, args.name)
     print(tau.report(path, args.reference))
 
 
 def _plan(args):
+    """`bench plan N`: everything one of the future plans needs, in order."""
     from .plans import run_plan
     return run_plan(args)
 
 
 def _report(args):
+    """`bench report`: rewrite and print an experiment's report."""
     from .report import report
     from .runner import RESULTS
     path = args.name if os.path.isdir(args.name) else os.path.join(RESULTS, args.name)
@@ -232,6 +246,7 @@ def _report(args):
 
 
 def main(argv=None):
+    """Parse the command line and run the chosen command."""
     raw = argparse.RawDescriptionHelpFormatter
     p = argparse.ArgumentParser(prog="python3 -m bench", description=__doc__, formatter_class=raw)
     sub = p.add_subparsers(dest="cmd", required=True, metavar="command")

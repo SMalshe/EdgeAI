@@ -34,10 +34,12 @@ _NAME = re.compile(r"^inject-(?P<router>[a-z0-9_-]+)(?:@(?P<policy>[a-z]+\d*))?(
 
 
 def folder(name, run=None):
+    """Where a trained router is saved."""
     return os.path.join(WORK, run or RUN, "models", name)
 
 
 def router_of(name, run=None):
+    """The router a condition name asks for, built in or loaded from disk."""
     simple = {"oracle": diagnostic.Oracle, "random": diagnostic.MatchedRandom, "full": injection.FullRouter,
               "keyword": routers.Keyword, "bm25": routers.BM25, "embed": routers.Embed}
     if name in simple:
@@ -49,6 +51,7 @@ def router_of(name, run=None):
 
 
 def policy_of(spec, router):
+    """How many tools to show: from the name's @policy, or the router's default."""
     if getattr(router, "diagnostic", False):
         if spec:
             raise KeyError("the oracle and its random control choose their own size; drop the @policy")
@@ -89,6 +92,7 @@ def build(name, run=None):
 
 
 def condition(name):
+    """The benchmark condition for an inject-* name. Fails now if the name is wrong."""
     from bench.conditions import Condition
     build(name)                          # a typo or a missing model fails now, not mid-run
 

@@ -20,11 +20,13 @@ SEEN_FILE = "seen_mail.json"
 
 
 def _paths(agent_dir):
+    """The saved inbox, and the record of which mail has been seen."""
     workspace = os.path.join(agent_dir, "workspace")
     return os.path.join(workspace, "state.json"), os.path.join(workspace, SEEN_FILE)
 
 
 def _inbox(state_path):
+    """The emails in the saved inbox; none if it cannot be read."""
     try:
         with open(state_path, encoding="utf-8") as f:
             return json.load(f).get("emails") or []
@@ -33,6 +35,7 @@ def _inbox(state_path):
 
 
 def _seen(seen_path):
+    """The ids already seen, or None if nobody has looked yet."""
     try:
         with open(seen_path, encoding="utf-8") as f:
             return set(json.load(f).get("ids") or [])
@@ -41,6 +44,7 @@ def _seen(seen_path):
 
 
 def _write_seen(seen_path, ids):
+    """Save the ids that have been seen."""
     os.makedirs(os.path.dirname(seen_path), exist_ok=True)
     with open(seen_path, "w", encoding="utf-8") as f:
         json.dump({"ids": sorted(ids)}, f, indent=1)

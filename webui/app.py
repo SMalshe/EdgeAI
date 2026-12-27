@@ -50,6 +50,7 @@ def wait_until_up(url, timeout=15):
 
 
 def main():
+    """Start the server and show it in a window, or in the browser if pywebview is missing."""
     port = srv.free_port(int(os.environ.get("AGENT_LAB_PORT", srv.DEFAULT_PORT)))
     url = f"http://127.0.0.1:{port}"
 

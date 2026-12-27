@@ -27,16 +27,20 @@ from .routers import dense
 
 @dataclass(frozen=True)
 class Candidate:
+    """One way to take the next step: a model, a set of tools, and its cost."""
     model: str
     tools: tuple
     cost: float = 0.0                    # anything comparable: seconds, tokens, joules
 
 
 class Outcome:
+    """Predicts whether a run will pass, from its state, the model and the tools shown."""
+
     def __init__(self, features, models, names, layers):
         self.features, self.models, self.names, self.layers = features, list(models), list(names), layers
 
     def _extra(self, model, tools):
+        """The model and the shown tools, as features."""
         shown = set(self.names if tools is None else tools)
         return ([float(model == m) for m in self.models] + [float(n in shown) for n in self.names]
                 + [len(shown & set(self.names)) / len(self.names)])
@@ -47,6 +51,7 @@ class Outcome:
         return np.concatenate([X, np.array([self._extra(m, t) for _, m, t in items], np.float32)], axis=1)
 
     def success(self, items):
+        """Predicted chance of passing for each (view, model, tools)."""
         z = dense(self.layers, self.matrix(items))[:, 0]
         return 1 / (1 + np.exp(-z))
 
@@ -59,6 +64,7 @@ class Outcome:
         return candidates[int(np.argmax(value))], [(c, float(a), float(b)) for c, a, b in zip(candidates, p, value)]
 
     def escalation_gain(self, view, small, big, tools=None):
+        """How much switching to the big model is predicted to help."""
         a, b = self.success([(view, small, tools), (view, big, tools)])
         return float(b - a)
 

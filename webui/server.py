@@ -59,6 +59,7 @@ from webui import preflight  # noqa: E402
 # UI must not reach the network to describe a model. Regenerate with
 # tools/refresh_catalog.py when the shipped model list changes.
 def _load_catalog():
+    """Read the saved model descriptions; an empty catalog if the file is missing."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model_catalog.json")
     try:
         with open(path, encoding="utf-8") as f:
@@ -103,6 +104,7 @@ PRESET_TASKS = [
 # ----------------------------------------------------------------- agents ----
 
 def agent_folders():
+    """The folders under agents/ that have a config.json, smallest model first."""
     if not os.path.isdir(AGENTS_DIR):
         return []
     out = []
@@ -116,6 +118,7 @@ def agent_folders():
 
 
 def read_config(agent):
+    """An agent's config.json."""
     with open(os.path.join(AGENTS_DIR, agent, "config.json"), encoding="utf-8-sig") as f:
         return json.load(f)
 
@@ -128,6 +131,7 @@ def agent_dir(agent):
 
 
 def installed_tags():
+    """The models Ollama has, with their sizes; None if Ollama is not answering."""
     try:
         r = requests.get(f"{OLLAMA_URL}/api/tags", timeout=3)
         r.raise_for_status()
@@ -146,6 +150,7 @@ def tag_installed(tag, tags):
 
 
 def agent_list():
+    """Every agent, its model and whether it can run, for the page's model list."""
     tags = installed_tags()
     out = []
     for name in agent_folders():
@@ -250,6 +255,7 @@ def workspace(agent):
 
 
 def workspace_file(agent, name):
+    """The path of one of the agent's documents. Raises rather than leave its files folder."""
     files_dir = os.path.join(agent_dir(agent), "workspace", "files")
     path = os.path.abspath(os.path.join(files_dir, os.path.basename(str(name))))
     if os.path.dirname(path) != os.path.abspath(files_dir) or not os.path.isfile(path):
@@ -294,6 +300,7 @@ def _solid_fill(shape):
 
 
 def _run_color(para):
+    """The text colour of a slide paragraph, if it sets one."""
     try:
         for r in para.runs:
             if r.font.color is not None and r.font.color.rgb is not None:
@@ -464,6 +471,7 @@ def ensure_idle(agent):
 
 
 def reset_agent(agent, what):
+    """Delete the chosen parts of an agent's state and say which were deleted."""
     folder = agent_dir(agent)
     done = []
     targets = {
@@ -484,6 +492,7 @@ def reset_agent(agent, what):
 
 
 def reveal(path):
+    """Open a file or folder in the desktop's file manager."""
     if sys.platform == "darwin":
         subprocess.Popen(["open", path])
     elif sys.platform.startswith("win"):
@@ -510,6 +519,7 @@ class Run:
         self.lock = threading.Lock()
 
     def add(self, event):
+        """Store an event and pass it to every page that is listening."""
         with self.lock:
             self.events.append(event)
             item = (len(self.events) - 1, event)
@@ -527,11 +537,13 @@ class Run:
         return q, backlog
 
     def unsubscribe(self, q):
+        """Stop sending events to a page that has gone."""
         with self.lock:
             if q in self.subs:
                 self.subs.remove(q)
 
     def answer(self, cid, allow):
+        """Send the user's yes or no to the run that asked."""
         try:
             self.proc.stdin.write(json.dumps({"id": cid, "allow": bool(allow)}) + "\n")
             self.proc.stdin.flush()
@@ -540,18 +552,22 @@ class Run:
             return False
 
     def stop(self):
+        """End the run's process if it is still going."""
         if self.proc.poll() is None:
             self.proc.terminate()
             self.status = "stopped"
 
 
 class Runs:
+    """Starts runs and keeps the current one. Only one may run at a time."""
+
     def __init__(self):
         self.current = None
         self.next_id = 1
         self.lock = threading.Lock()
 
     def start(self, agent, task, options):
+        """Launch webui.runner as a separate process for one task."""
         with self.lock:
             if self.current and self.current.proc.poll() is None:
                 raise RuntimeError(f"{self.current.agent} is already running — "
@@ -596,6 +612,7 @@ class Runs:
         return run
 
     def _pump(self, run):
+        """Read the run's events until it ends, then save its reply to the conversation."""
         stderr = []
         threading.Thread(target=lambda: stderr.extend(run.proc.stderr),
                          daemon=True).start()
@@ -646,14 +663,17 @@ RUNS = Runs()
 # ------------------------------------------------------------------ server ----
 
 class Handler(http.server.BaseHTTPRequestHandler):
+    """The app's HTTP API. Listens on this machine only; webui/README.md lists the routes."""
     protocol_version = "HTTP/1.1"
     server_version = "AgentLab"
 
     def log_message(self, *args):
+        """Say nothing: the console is for the run, not for requests."""
         pass  # the console belongs to the run banner, not to request noise
 
     # ---- helpers ----
     def send_json(self, obj, status=200):
+        """Reply with a JSON body."""
         body = json.dumps(obj, ensure_ascii=False, default=str).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -663,6 +683,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def send_bytes(self, blob, ctype, extra=()):
+        """Reply with a file's bytes."""
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(blob)))
@@ -673,17 +694,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(blob)
 
     def body_json(self):
+        """The request body as JSON; an empty dict if there is none."""
         length = int(self.headers.get("Content-Length") or 0)
         if not length:
             return {}
         return json.loads(self.rfile.read(length).decode("utf-8"))
 
     def query(self):
+        """The request's path, and its query string as a dict."""
         parts = urllib.parse.urlparse(self.path)
         return parts.path, {k: v[0] for k, v in urllib.parse.parse_qs(parts.query).items()}
 
     # ---- GET ----
     def do_GET(self):
+        """Everything the page reads: its own files, agents, workspace, logs, live events."""
         path, q = self.query()
         try:
             if path in ("/", "/index.html"):
@@ -758,6 +782,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     # ---- POST ----
     def do_POST(self):
+        """Everything the page does: start, stop, confirm, reset, and set up."""
         path, _ = self.query()
         try:
             body = self.body_json()
@@ -828,6 +853,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     # ---- static ----
     def static_file(self, rel):
+        """Serve a file from webui/static, and nothing outside it."""
         path = os.path.abspath(os.path.join(STATIC, rel))
         if not path.startswith(os.path.abspath(STATIC)) or not os.path.isfile(path):
             return self.send_json({"error": "not found"}, 404)
@@ -839,6 +865,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     # ---- SSE ----
     def open_stream(self):
+        """Send the headers for a stream of server-sent events."""
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
@@ -846,12 +873,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
 
     def push(self, obj, index=None):
+        """Send one event. Its index lets a page that reconnects pick up where it left off."""
         prefix = f"id: {index}\n" if index is not None else ""
         self.wfile.write(f"{prefix}data: {json.dumps(obj, ensure_ascii=False, default=str)}\n\n"
                          .encode("utf-8"))
         self.wfile.flush()
 
     def stream_events(self, q):
+        """Stream a run to the page: first what it missed, then events as they happen."""
         run = RUNS.current
         want = q.get("run")
         if not run or (want and str(run.id) != str(want)):
@@ -884,11 +913,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             run.unsubscribe(sub)
 
 class Server(http.server.ThreadingHTTPServer):
+    """An HTTP server with a thread per request, so a live stream does not block the rest."""
     daemon_threads = True
     allow_reuse_address = True
 
 
 def free_port(start=DEFAULT_PORT):
+    """The first free port from start, looking at twenty."""
     for port in range(start, start + 20):
         with socket.socket() as s:
             if s.connect_ex(("127.0.0.1", port)) != 0:
@@ -897,6 +928,7 @@ def free_port(start=DEFAULT_PORT):
 
 
 def main():
+    """Start the server, open the browser, and stop the current run on Ctrl-C."""
     sys.path.insert(0, PROJECT)
     port = free_port(int(os.environ.get("AGENT_LAB_PORT", DEFAULT_PORT)))
     url = f"http://127.0.0.1:{port}"

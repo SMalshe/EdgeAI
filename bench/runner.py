@@ -64,6 +64,8 @@ FINAL_SPLITS = ("heldout", "sc-seen", "sc-test")     # a look at these is confir
 
 
 def code_hash():
+    """Fingerprint of the code a run depends on. An experiment cannot be resumed once this
+    changes, so results from two versions never mix."""
     h = hashlib.sha256()
     for path in sorted(glob.glob(os.path.join(PROJECT, "harness", "*.py"))
                        + [os.path.join(HERE, m) for m in _RUN_MODULES]
@@ -75,6 +77,7 @@ def code_hash():
 
 
 def machine():
+    """This computer, with its name hashed so results can be shared."""
     node = hashlib.sha256(platform.node().encode()).hexdigest()[:8]
     return f"{platform.system()} {platform.release()} {platform.machine()} cpus={os.cpu_count()} host={node}"
 
@@ -95,6 +98,7 @@ def ollama_environment(model):
 
 
 def _router_id(name):
+    """Which trained router an inject-* condition used, for the manifest."""
     if not name.startswith("inject-"):
         return None
     from routing.live import router_id
@@ -102,6 +106,8 @@ def _router_id(name):
 
 
 class Results:
+    """One experiment's folder: results.jsonl, and a transcript per run."""
+
     def __init__(self, out_dir, manifest):
         self.dir = out_dir
         self.path = os.path.join(out_dir, "results.jsonl")
@@ -123,6 +129,7 @@ class Results:
                 f.write(json.dumps({"manifest": manifest}) + "\n")
 
     def add(self, rec, transcript):
+        """Save one finished run straight away, so stopping loses nothing."""
         with open(self.path, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
         name = f"{rec['task']}__{rec['condition']}__t{rec['trial']}.json"
@@ -131,6 +138,7 @@ class Results:
 
 
 def load(out_dir):
+    """Read an experiment back as (manifest, records)."""
     manifest, records = {}, []
     with open(os.path.join(out_dir, "results.jsonl"), encoding="utf-8") as f:
         for line in f:
@@ -165,6 +173,8 @@ def prepare(task, world):
 
 
 def run_one(task, condition, model, budget, llm):
+    """Run one task under one condition in a fresh office, and grade it. Returns (record,
+    transcript). A lost model server stops the experiment instead of counting as a failure."""
     with tempfile.TemporaryDirectory() as d:
         world, mem = materialize(task, d)
         ep, error = None, None
@@ -233,6 +243,7 @@ def injection_summary(steps, tools_total):
 
 
 def _mean(xs):
+    """The average to two decimals; None for nothing."""
     return round(sum(xs) / len(xs), 2) if xs else None
 
 

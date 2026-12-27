@@ -31,6 +31,7 @@ def experiments():
 
 
 def _frozen():
+    """The frozen-baseline file, if it is there."""
     path = os.path.join("tests", "baseline_frozen.json")
     return [path] if os.path.exists(os.path.join(os.path.dirname(data.HERE), path)) else []
 
@@ -72,6 +73,7 @@ def verdict(runs, spec, split="sc-test", reference="harness"):
 
 
 def stages(name):
+    """Every stage: what it is, the evidence on disk, and the command that makes it."""
     done = experiments()
 
     def ran(*conditions, split=None, least=40, models=1):
@@ -118,6 +120,7 @@ def stages(name):
 
 
 def render(name):
+    """The stage table, and what to run next."""
     rows, following = [], None
     for number, what, evidence, command in stages(name):
         rows.append([number, what, "yes" if evidence else "no", ", ".join(evidence[:3]) or "-"])

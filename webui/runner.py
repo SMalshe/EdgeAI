@@ -71,6 +71,7 @@ MAX_TREE_ENTRIES = 400
 
 
 def emit(event, **fields):
+    """Print one event as a line of JSON. This is how the run talks to the server."""
     line = json.dumps({"t": event, "ts": round(time.time(), 3), **fields},
                       ensure_ascii=False, default=str)
     sys.stdout.write(line + "\n")
@@ -80,6 +81,7 @@ def emit(event, **fields):
 # ------------------------------------------------------------- the folder ----
 
 def list_files(files_dir):
+    """The documents in the agent's files folder, with sizes and dates."""
     out = []
     if not os.path.isdir(files_dir):
         return out
@@ -160,6 +162,7 @@ def call_budget(profile, override=None, extended=False):
 
 
 def world_snapshot(world, mem, root=None):
+    """The whole office, plus memory and files, for the app's side panel."""
     snap = {
         "emails": world.emails,
         "sent": world.sent_emails,
@@ -202,6 +205,8 @@ class Confirmer:
         self.mode = None
 
     def __call__(self, action, detail):
+        """Ask the app to approve an action, and wait for the answer. An action the user already
+        refused is refused again without asking."""
         # "gmail: draft_mail {...}" -> "gmail: draft_mail". The arguments move
         # between attempts; the decision was about the action.
         key = (action, str(detail).split("{")[0].strip())
@@ -237,6 +242,7 @@ class Confirmer:
 # -------------------------------------------------------------------- run ----
 
 def build_llm(cfg, args, log_dir):
+    """One model, or a router over several when tiers are on. Returns (client, router or None)."""
     use_router = args.tiers or bool(cfg.get("router"))
     if not use_router:
         return LLM(cfg["model"], num_ctx=cfg.get("num_ctx", 8192)), None
@@ -262,6 +268,7 @@ def _on_terminate(signum, frame):
 
 
 def main():
+    """Run one task from the command line the server built, emitting events as it goes."""
     signal.signal(signal.SIGTERM, _on_terminate)
     p = argparse.ArgumentParser()
     p.add_argument("--agent", required=True)
@@ -446,6 +453,7 @@ def main():
     state = {"call": 0}
 
     def on_stream(event, payload):
+        """Pass each streamed token on to the page."""
         if event == "start":
             state["call"] += 1
             emit("llm_start", call=state["call"], budget=agent_mod.MAX_CALLS,
@@ -457,9 +465,11 @@ def main():
                  ms=payload.get("ms", 0), output_tokens=payload.get("output_tokens", 0))
 
     def on_note(kind, content):
+        """Pass each transcript entry on to the page."""
         emit("note", kind=kind, content=content)
 
     def on_tool(name, args_, ok, obs):
+        """Report a finished tool call, in words, along with what it changed."""
         # `line` is the step said in a sentence (harness/narrate.py). It rides
         # along with the tool event so the phrasing has one source rather than
         # a copy of the table in JavaScript, and so a tool an MCP server

@@ -68,28 +68,34 @@ TAU_HOME = os.path.expanduser("~/tau-bench")
 
 @dataclass(frozen=True)
 class Step:
+    """One command of a plan, and what it is for."""
     key: str
     what: str
     argv: tuple                   # for bench, or for distill
     tool: str = "bench"
 
     def value(self, flag, default=None):
+        """The value that follows a flag in this command."""
         return self.argv[self.argv.index(flag) + 1] if flag in self.argv else default
 
     @property
     def command(self):
+        """The command as it would be typed."""
         return f"python3 -m {self.tool} " + " ".join(shlex.quote(a) for a in self.argv)
 
     @property
     def provider(self):
+        """Where this step's model runs."""
         return self.value("--provider")
 
     @property
     def models(self):
+        """The models this step runs."""
         return [m for m in self.value("--model", "").split(",") if m]
 
 
 def slug(provider, model):
+    """Provider and model as a safe folder name."""
     return f"{provider}-{model.replace(':', '-').replace('/', '-')}"
 
 
@@ -185,6 +191,7 @@ def steps(n, provider, model=None, step=None, limit=None, user_model=None, user_
 
 @dataclass
 class Cost:
+    """An estimate of calls and tokens, and what they mean in days, dollars or hours."""
     runs: int = 0
     calls: float = 0.0
     tokens_in: float = 0.0
@@ -197,14 +204,17 @@ class Cost:
 
     @property
     def free_days(self):
+        """Days on Groq's free plan, by whichever limit is reached first."""
         return max(self.calls / GROQ_REQUESTS_PER_DAY, self.tokens / GROQ_TOKENS_PER_DAY)
 
     @property
     def dollars(self):
+        """The price on Groq's paid plan."""
         return (self.tokens_in * GROQ_PRICE[0] + self.tokens_out * GROQ_PRICE[1]) / 1e6
 
     @property
     def local_hours(self):
+        """Low and high guesses for running on this Mac."""
         return tuple(self.calls * s / 3600 for s in LOCAL_SECONDS)
 
 
@@ -233,6 +243,7 @@ def estimate(step):
 
 
 def _span(hours):
+    """A range of hours, in days once it is long."""
     lo, hi = hours
     return f"{lo:.0f}–{hi:.0f} hours" if hi < 48 else f"{lo / 24:.1f}–{hi / 24:.1f} days"
 
@@ -251,6 +262,7 @@ def ollama_tags():
 
 
 def _installed(module):
+    """Whether a Python package is available."""
     return importlib.util.find_spec(module) is not None
 
 
@@ -305,6 +317,7 @@ def tau_setup():
 
 
 def _distill_preview(step):
+    """What a distill step would do, taken from its own dry run."""
     from distill.__main__ import main as distill_main
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
@@ -313,6 +326,7 @@ def _distill_preview(step):
 
 
 def _describe(args, plan, setup):
+    """Print the plan's commands, their cost, and anything to know first."""
     print(f"Plan {args.number} on {args.provider}:\n")
     if setup:
         print("  Install τ-bench into this Python" + (
@@ -363,6 +377,7 @@ def _describe(args, plan, setup):
 
 
 def _reports(plan):
+    """Where the plan's reports will be written."""
     out = []
     for s in plan:
         name = s.value("--name")
@@ -374,6 +389,7 @@ def _reports(plan):
 
 
 def run_plan(args):
+    """Describe a plan, check what it needs, ask, then run its steps in order."""
     from .__main__ import main as bench_main
 
     if args.setup and args.number != 3:

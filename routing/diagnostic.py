@@ -17,6 +17,7 @@ from scenarios.core import Reference
 
 
 class _Diagnostic:
+    """Base for routers that peek at the answer. For experiments only, never the app."""
     probabilistic = False
     diagnostic = True
 
@@ -24,17 +25,20 @@ class _Diagnostic:
         self.ref = self.world = None
 
     def bind(self, task, world):
+        """Attach the task and its live office; scenario tasks only."""
         if "steps" not in task.expect:
             raise ValueError(f"{task.id} has no reference policy; the oracle conditions run on the "
                              f"scenario splits only (--split sc-val)")
         self.ref, self.world, self.task = Reference(task), world, task
 
     def useful(self, names):
+        """The tools that would really help from here."""
         f = self.ref.frontier(self.world)
         return [n for n in f.tools if n in names]
 
 
 class Oracle(_Diagnostic):
+    """Shows exactly the useful tools: the best any router could do."""
     kind = "oracle"
 
     def scores(self, view, names):
@@ -45,6 +49,8 @@ class Oracle(_Diagnostic):
 
 
 class MatchedRandom(_Diagnostic):
+    """Shows as many tools as the oracle, at random: is it the choice that helps, or only the
+    shorter list?"""
     kind = "random"
 
     def scores(self, view, names):

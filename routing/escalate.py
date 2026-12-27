@@ -22,6 +22,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Rules:
+    """When to hand over to the bigger model, and when to hand back."""
     mode: str = "until_progress"
     stall: int = 3
     max_switches: int = 4                # changes of model per run, each way counted
@@ -32,6 +33,8 @@ class Rules:
 
 
 class Escalator:
+    """Looks like one model to the agent loop, and switches between two underneath."""
+
     def __init__(self, small, big, rules=None):
         self.small, self.big, self.rules = small, big, rules or Rules()
         self.active = small
@@ -47,6 +50,7 @@ class Escalator:
     last_timing = property(lambda self: getattr(self.active, "last_timing", None))
 
     def on_state(self, view):
+        """Before each step: switch up if the run is stalled, or back if it is time."""
         if self.active is self.small:
             # A switch up is only allowed if there is one left to come back with.
             room = len(self.switches) + (self.rules.mode != "permanent") < self.rules.max_switches
@@ -58,10 +62,12 @@ class Escalator:
             self._switch(self.small, view, "progress")
 
     def _switch(self, to, view, why):
+        """Change model, and record when and why."""
         self.active, self._asked = to, 0
         self.switches.append({"step": view.step, "to": to.model, "why": why})
 
     def _count(self):
+        """Count a call against the model that is active."""
         self.by_model[self.active.model] += 1
         self._asked += self.active is self.big
 

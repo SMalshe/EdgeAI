@@ -36,6 +36,7 @@ _LISTS = ("emails", "events", "sent_emails", "drafts", "messages", "reminders", 
 
 @dataclass
 class Snapshot:
+    """A run frozen just before one step, complete enough to continue from."""
     task: object
     step: int
     messages: list
@@ -46,10 +47,12 @@ class Snapshot:
 
     @property
     def actions(self):
+        """The tool calls made up to this point."""
         return self.world["actions"]
 
 
 def _copy_world(lists, src, dst):
+    """An independent office with the same contents and files."""
     shutil.copytree(src, dst, dirs_exist_ok=True)
     world = World(dst, persistent=False)
     for name in _LISTS:
@@ -64,6 +67,7 @@ class Recorder:
         self.task, self.root, self.shots = task, root, []
 
     def __call__(self, ep, messages, world, mem, tracker):
+        """The loop's step hook: save a snapshot before every step."""
         i = len(ep.steps)
         folder = os.path.join(self.root, f"step{i}")
         shutil.copytree(world.workdir, folder, dirs_exist_ok=True)

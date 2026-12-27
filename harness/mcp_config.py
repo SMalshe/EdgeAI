@@ -35,12 +35,12 @@ import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STANDALONE = os.path.dirname(HERE)
-REGISTRY_PATH = os.path.join(STANDALONE, "mcp", "servers.json")
+PROJECT = os.path.dirname(HERE)
+REGISTRY_PATH = os.path.join(PROJECT, "mcp", "servers.json")
 
 # Substituted into registry paths before ${ENV} expansion, so an entry can point
 # at a server that ships in this repo without hard-coding anyone's checkout.
-_VARS = {"${STANDALONE}": STANDALONE}
+_VARS = {"${PROJECT}": PROJECT}
 
 # Above this many injected tools, an 8B's system prompt is mostly tool spec and
 # the model starts picking tools at random. Tune with the registry's allow list
@@ -54,10 +54,12 @@ _BRIDGE_KEYS = {"id", "command", "args", "env", "cwd", "prefix", "allow", "drop"
 
 
 class ConfigError(Exception):
+    """A server cannot be used as configured; the message says what to fix."""
     pass
 
 
 def load_registry(path=None):
+    """Read mcp/servers.json, leaving out its underscore-prefixed notes."""
     with open(path or REGISTRY_PATH, encoding="utf-8-sig") as f:
         reg = json.load(f)
     return {k: v for k, v in reg.items() if not k.startswith("_")}
@@ -70,6 +72,7 @@ def available(path=None):
 
 
 def _expand(value):
+    """Fill in ${PROJECT}, environment variables and ~ throughout a config value."""
     if isinstance(value, str):
         for token, target in _VARS.items():
             value = value.replace(token, target)
@@ -101,6 +104,7 @@ def _resolve_command(command, server_id):
 
 
 def _merge(base, override):
+    """base with override's keys on top."""
     out = dict(base)
     out.update(override or {})
     return out

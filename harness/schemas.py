@@ -47,6 +47,7 @@ _JSON_TYPES = {"string", "number", "integer", "boolean", "array", "object"}
 
 
 def param_schema(tdesc, strict=True):
+    """JSON schema for one parameter, read from its human-written description."""
     d = str(tdesc).strip().lower()
     if d.startswith("list of rows"):
         return {"type": "array", "items": {"type": "array"}}
@@ -70,6 +71,7 @@ def param_schema(tdesc, strict=True):
 
 
 def args_schema(name, strict=True):
+    """JSON schema for a tool's arguments."""
     spec = TOOLS[name]
     if isinstance(spec.get("schema"), dict):      # adapters may carry their own
         return spec["schema"]
@@ -80,6 +82,7 @@ def args_schema(name, strict=True):
 
 
 def tool_names(names=None):
+    """The registered tools, limited to the given names when there are any."""
     return [n for n in TOOLS if names is None or n in names]
 
 

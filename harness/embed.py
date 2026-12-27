@@ -30,6 +30,7 @@ CACHE_DIR = os.path.join(os.path.expanduser("~"), ".cache", "agent-lab", "embedd
 
 
 def cosine(a, b):
+    """Cosine similarity of two vectors; 0 when either is empty."""
     if not a or not b:
         return 0.0
     dot = sum(x * y for x, y in zip(a, b))
@@ -39,6 +40,9 @@ def cosine(a, b):
 
 
 class Embedder:
+    """Client for a local embedding model, with an on-disk cache keyed by model and text.
+    Refuses any endpoint that is not on this machine."""
+
     def __init__(self, model=DEFAULT_MODEL, url=OLLAMA_URL, cache_dir=CACHE_DIR,
                  session=None, timeout=30):
         assert "127.0.0.1" in url or "localhost" in url, "refusing non-local endpoint"
@@ -69,9 +73,11 @@ class Embedder:
             return None
 
     def _key(self, text):
+        """Cache key: the model name is part of it, so models never share vectors."""
         return hashlib.sha256(f"{self.model}\n{text}".encode()).hexdigest()[:32]
 
     def _post(self, texts):
+        """Embed a batch of texts through Ollama, one vector per text."""
         r = self.session.post(f"{self.url}/api/embed", timeout=self.timeout,
                               json={"model": self.model, "input": texts})
         r.raise_for_status()

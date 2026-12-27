@@ -24,11 +24,13 @@ def parallel(fn, jobs):
 
 
 def one_thread():
+    """Limit torch's threads, so parallel jobs do not fight over the processor."""
     import torch
     torch.set_num_threads(2)
 
 
 def generate(job):
+    """Make one split's records."""
     split, n, clean, perturbed, extra = job
     return data.programmatic(split, n, clean, perturbed, paraphrases=extra)
 
@@ -75,6 +77,7 @@ def fit_one(job):
 
 
 def curve_point(job):
+    """Train on part of the data and score it: one point of the learning curve."""
     from . import train
     run, keep, hidden = job
     one_thread()
@@ -85,6 +88,7 @@ def curve_point(job):
 
 
 def ablate_one(job):
+    """Train without one feature block or data source, and score it."""
     from . import train
     run, label, router, blocks, without = job
     one_thread()

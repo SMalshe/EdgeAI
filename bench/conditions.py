@@ -95,6 +95,7 @@ _PROFILE_OFF = {"plan": dict(plan=False), "loop_break": dict(loop_break=False),
 
 @dataclass(frozen=True)
 class Condition:
+    """One thing being compared: a loop, and how to set the harness up for it."""
     name: str
     loop: Callable
     setup: Callable          # setup(model) -> None, run inside applied()
@@ -102,6 +103,7 @@ class Condition:
 
 
 def _reset(budget):
+    """Put every harness switch and the tool registry back to the default."""
     agent.set_profile(profiles.DEFAULT)
     agent.MAX_CALLS = budget
     agent.EXTRA_RULES = ""
@@ -124,10 +126,12 @@ def _reset(budget):
 
 
 def _nothing(model):
+    """Setup for a condition that runs the defaults."""
     pass
 
 
 def _schema(mode, base=None):
+    """Setup that turns on schema-constrained decoding, on top of another setup if given."""
     def setup(model):
         if base:
             base(model)
@@ -181,6 +185,7 @@ ORIGINAL_PARTS = ("examples", "json_mode", "lenient_parse", "repair", "validate"
 
 
 def _bare(keep=None):
+    """Switch every part of the harness off, except the one to keep."""
     agent.ABLATE = frozenset(p for p, (_, kind) in ABLATIONS.items()
                              if kind == "code" and p != keep)
     agent.set_profile(replace(agent.PROFILE, **{
@@ -188,6 +193,7 @@ def _bare(keep=None):
 
 
 def _only(part):
+    """The bare harness plus one part: what does it add by itself?"""
     if part not in ORIGINAL_PARTS:
         raise KeyError(f"add-one-in covers the ten original parts: {', '.join(ORIGINAL_PARTS)}")
     return Condition(f"harness-only-{part}", run_harness, lambda m: _bare(keep=part),
@@ -195,6 +201,7 @@ def _only(part):
 
 
 def _embed(model):
+    """The shipped configuration with embedding-based routing and memory."""
     from harness import embed
     _shipped(model)
     embedder = embed.Embedder.if_available()
@@ -206,6 +213,7 @@ def _embed(model):
 
 
 def _defended(base, which):
+    """A condition with one prompt-injection defence, or all of them."""
     names = agent.DEFENCE_NAMES if which == "defences" else (which,)
     if any(n not in agent.DEFENCE_NAMES for n in names):
         raise KeyError(f"unknown defence {which!r}; known: {', '.join(agent.DEFENCE_NAMES)}, defences")
@@ -221,6 +229,7 @@ MAIN = ("raw", "native", "schema", "harness", "harness-schema", "shipped")
 
 
 def _ablated(base, part):
+    """A condition with one part removed: what is lost without it?"""
     if part not in ABLATIONS:
         raise KeyError(f"unknown part {part!r}; known: {', '.join(ABLATIONS)}")
     kind = ABLATIONS[part][1]
@@ -240,6 +249,7 @@ def _ablated(base, part):
 
 
 def get(name):
+    """The condition with this name. Names combine, e.g. harness-no-plan or harness#50."""
     base, _, size = name.partition("#")
     if size:                             # any condition, with distractor tools added
         from routing.live import sized
@@ -264,6 +274,7 @@ def get(name):
 
 
 def ablation_names(base="harness"):
+    """Every 'without one part' condition for a base."""
     return [f"{base}-no-{p}" for p, (_, kind) in ABLATIONS.items()
             if kind != "shipped" or base == "shipped"]
 

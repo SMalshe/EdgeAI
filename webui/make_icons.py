@@ -31,6 +31,7 @@ SPAN = {"any": 0.62, "maskable": 0.42}
 
 
 def render(size, purpose="any", radius_frac=0.22):
+    """Draw the product mark on its tile at one size."""
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
 
     if purpose == "maskable":
@@ -53,6 +54,7 @@ def render(size, purpose="any", radius_frac=0.22):
 
 
 def main():
+    """Write every icon size the app manifest and macOS need."""
     os.makedirs(OUT, exist_ok=True)
     made = []
     for size in (192, 512):

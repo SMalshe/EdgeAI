@@ -44,6 +44,7 @@ MAIL_SERVERS = ("gmail", "ms365", "ms365-personal", "ms365-work")
 
 
 def _exists(path):
+    """Whether a path exists, with ~ expanded."""
     return os.path.exists(os.path.expanduser(path))
 
 
@@ -88,6 +89,7 @@ def mark_simulated(tools):
 
 
 def _marked(inner):
+    """Wrap a mail tool so every result says it came from the simulated mailbox."""
     def run(world, memory, args):
         result = inner(world, memory, args)
         note = ("[SIMULATED MAILBOX - this is the practice office, not a real "
@@ -97,6 +99,7 @@ def _marked(inner):
 
 
 def setup_hint():
+    """What to tell the user when no real mail account is connected."""
     return ("Email is not connected yet, so mail is simulated. Connect a real "
             "account once (Gmail or Outlook) and it stops being a practice run: "
             "python3 -m webui.server, then Run options, or --mcp-help for the steps.")

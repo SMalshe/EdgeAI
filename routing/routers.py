@@ -31,6 +31,7 @@ from .features import Featurizer
 
 
 def softmax(z):
+    """Scores to probabilities, along the last axis."""
     z = z - z.max(axis=-1, keepdims=True)
     e = np.exp(z)
     return e / e.sum(axis=-1, keepdims=True)
@@ -50,9 +51,11 @@ def dense(layers, X):
 
 
 class Router:
+    """Base class. A router scores tools for a state; a higher score is a better guess."""
     kind, probabilistic = "", True
 
     def scores(self, view, names):
+        """{tool: score} for the tools in names."""
         raise NotImplementedError
 
     def many(self, views, names):
@@ -60,12 +63,15 @@ class Router:
         return [self.scores(v, names) for v in views]
 
     def state(self):
+        """JSON-able settings to save."""
         return {}
 
     def weights(self):
+        """Arrays to save."""
         return {}
 
     def save(self, folder, **meta):
+        """Write the router to a folder that load() can read."""
         os.makedirs(folder, exist_ok=True)
         with open(os.path.join(folder, "router.json"), "w", encoding="utf-8") as f:
             json.dump({"kind": self.kind, "state": self.state(), **meta}, f)
@@ -77,6 +83,7 @@ class Router:
 # ---------------------------------------------------------------- counting ---
 
 class Frequent(Router):
+    """Baseline: how often each tool is used, whatever the state."""
     kind = "frequent"
 
     def __init__(self, table):
@@ -84,6 +91,7 @@ class Frequent(Router):
 
     @classmethod
     def fit(cls, records, classes):
+        """Count target tools, with one added to each so none is zero."""
         n = collections.Counter(r["target_tool"] for r in records)
         total = len(records) + len(classes)
         return cls({t: (n[t] + 1) / total for t in classes})
@@ -96,6 +104,7 @@ class Frequent(Router):
 
 
 class Markov(Router):
+    """Baseline: which tool usually follows the last one."""
     kind = "markov"
 
     def __init__(self, table):
@@ -103,6 +112,7 @@ class Markov(Router):
 
     @classmethod
     def fit(cls, records, classes, alpha=0.5):
+        """Count what follows each tool, smoothed towards the overall frequencies."""
         prior = Frequent.fit(records, classes).table
         n = collections.defaultdict(collections.Counter)
         for r in records:
@@ -126,6 +136,7 @@ class Markov(Router):
 # --------------------------------------------------------------- retrieval ---
 
 class Keyword(Router):
+    """The app's own keyword matching, as a router."""
     kind, probabilistic = "keyword", False
 
     def scores(self, view, names):
@@ -134,10 +145,12 @@ class Keyword(Router):
 
 
 def _words(text):
+    """Meaningful words, with underscores split."""
     return [w for w in re.findall(r"[a-z0-9]+", str(text).lower().replace("_", " ")) if w not in toolrouter._STOP]
 
 
 class BM25(Router):
+    """Search-engine ranking of tool descriptions against the request and the last result."""
     kind, probabilistic = "bm25", False
     K1, B, OBS_WEIGHT = 1.5, 0.75, 0.3
 
@@ -145,6 +158,7 @@ class BM25(Router):
         self._built = None
 
     def _index(self, names):
+        """Word statistics for these tools, rebuilt only when the set changes."""
         key = tuple(names)
         if self._built is None or self._built[0] != key:
             docs = {n: collections.Counter(_words(toolrouter.tool_text(n, TOOLS[n]))) for n in names}
@@ -155,6 +169,7 @@ class BM25(Router):
         return self._built[1:]
 
     def _one(self, words, names):
+        """BM25 score of every tool for one query."""
         docs, idf, avg = self._index(names)
         out = {}
         for n in names:
@@ -170,6 +185,7 @@ class BM25(Router):
 
 
 class Embed(Router):
+    """Similarity of meaning between the state and each tool's description."""
     kind, probabilistic = "embed", False
 
     def __init__(self, model="all-minilm", embedder=None):
@@ -202,10 +218,12 @@ class Learned(Router):
         self.probabilistic = not multilabel
 
     def proba(self, views):
+        """A probability for every tool, one row per view."""
         z = dense(self.layers, self.features.transform(views)) / self.temperature
         return 1 / (1 + np.exp(-z)) if self.multilabel else softmax(z)
 
     def many(self, views, names):
+        """scores() for many views at once."""
         want, P = set(names), self.proba(views)
         cols = [(i, c) for i, c in enumerate(self.features.classes) if c in want]
         return [{c: float(row[i]) for i, c in cols} for row in P]
@@ -214,6 +232,7 @@ class Learned(Router):
         return self.many([view], names)[0]
 
     def parameters(self):
+        """The number of trained weights."""
         return sum(W.size + b.size for W, b in self.layers)
 
     def state(self):
@@ -242,6 +261,7 @@ def fingerprint(folder):
 
 
 def load(folder):
+    """Read back a router saved with Router.save()."""
     with open(os.path.join(folder, "router.json"), encoding="utf-8") as f:
         saved = json.load(f)
     kind, s = saved["kind"], saved["state"]

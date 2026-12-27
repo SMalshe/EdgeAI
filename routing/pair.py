@@ -36,15 +36,18 @@ NEEDS = {"email_id": "email", "event_id": "event", "spreadsheet": "spreadsheet"}
 
 
 def verb(name):
+    """What kind of action a tool name starts with."""
     first = name.split("_")[0]
     return next((v for v, ws in VERBS.items() if first in ws), "other")
 
 
 def _noun(name):
+    """What a tool name acts on, as singular words."""
     return {w.rstrip("s") for w in name.split("_")[1:]}
 
 
 class Pair(Router):
+    """Scores a (state, tool text) pair, so it can rank tools it was never trained on."""
     kind = "pair"
 
     def __init__(self, members=(), temperature=1.0):
@@ -112,11 +115,13 @@ class Pair(Router):
         return np.array(rows, np.float32)
 
     def scores(self, view, names):
+        """Probabilities over the given tools, averaged over the member models."""
         X = self.matrix(view, names)
         p = np.mean([softmax(dense(m, X)[:, 0] / self.temperature) for m in self.members], axis=0)
         return dict(zip(names, map(float, p)))
 
     def parameters(self):
+        """The number of trained weights."""
         return sum(W.size + b.size for m in self.members for W, b in m)
 
     def state(self):

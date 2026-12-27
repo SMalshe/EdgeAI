@@ -89,6 +89,7 @@ def classify(task, rec, steps):
 
 
 def _one(task, s, trail, steps, i):
+    """The kind of mistake one step was, or None to look further."""
     fired, call = s.get("fired") or [], s.get("call") or {}
     if s["outcome"] == "done":
         return "done"

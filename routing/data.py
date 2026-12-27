@@ -42,11 +42,13 @@ BUDGET = 20
 
 
 def registry_hash(names=None):
+    """Fingerprint of the tool descriptions a router was trained against."""
     spec = {n: [TOOLS[n]["desc"], sorted(TOOLS[n]["params"])] for n in (names or domain_tools())}
     return hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:12]
 
 
 def record(task, episode, step, source, view, tool, frontier, negatives, trace=None, teacher=None):
+    """One training example: a state, the tool chosen there, and where it came from."""
     return {"scenario_id": task.id, "episode_id": episode, "family": task.family, "split": task.split,
             "step": step, "source": source, "view": view.to_dict(), "target_tool": tool,
             "verified_alternatives": [t for t in frontier.tools if t != tool],
@@ -210,10 +212,12 @@ def dedupe(records):
 
 
 def path(name, *parts):
+    """A path inside a named dataset's folder."""
     return os.path.join(name if os.path.isabs(name) else os.path.join(WORK, name), *parts)
 
 
 def write(name, by_split, note=None):
+    """Save the records by split, with a manifest, after checking no scenario is in two."""
     os.makedirs(path(name, "data"), exist_ok=True)
     check_disjoint(by_split)
     for split, recs in by_split.items():
@@ -228,6 +232,7 @@ def write(name, by_split, note=None):
 
 
 def read(name, split):
+    """Load one split, or say which command makes it."""
     p = path(name, "data", f"{split}.jsonl")
     if not os.path.exists(p):
         raise SystemExit(f"no {split} data in {name!r}; make it with: python3 -m routing data --name {name}")
@@ -250,6 +255,7 @@ def check_disjoint(by_split):
 
 
 def stats(recs):
+    """Counts that describe a set of records."""
     return {"decisions": len(recs), "scenarios": len({r["scenario_id"] for r in recs}),
             "families": len({r["family"] for r in recs}),
             "sources": dict(collections.Counter(r["source"] for r in recs)),

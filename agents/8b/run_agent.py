@@ -1,19 +1,19 @@
 """Self-contained ON-DEVICE agent for this folder's model.
 
 Everything runs locally: inference via the local Ollama server on
-127.0.0.1:11434 (weights in C:\\Users\\Lab User\\SAIL\\ollama), files and
-memory stay in this folder. Nothing is sent to any cloud service.
+127.0.0.1:11434, and files and memory stay in this folder. Nothing is sent to
+any cloud service unless you connect a real account with --mcp.
 
 Usage:
-    run.ps1 "Summarize my Wednesday meetings and message Jordan"
-    run.ps1            <- interactive prompt
+    python3 run_agent.py "Summarize my Wednesday meetings and message Jordan"
+    python3 run_agent.py                <- interactive prompt
 
 Real-computer mode (off by default) gives the agent the same kind of access
-Claude Code / Codex have - read, write, move, delete and search real files,
+coding agents have - read, write, move, delete and search real files,
 optionally run shell commands - scoped to one folder:
 
-    run.ps1 --root C:\\Users\\Lab User\\Desktop\\sandbox "Tidy up these notes"
-    run.ps1 --root . --shell "What changed in this project today?"
+    python3 run_agent.py --root ~/Desktop/sandbox "Tidy up these notes"
+    python3 run_agent.py --root . --shell "What changed in this project today?"
 
 Without --root the agent only sees the simulated office world, as before.
 
@@ -21,13 +21,14 @@ Real accounts (off by default) connect Gmail / Outlook / Teams through their
 MCP servers, so the agent works your actual mail and calendar instead of the
 simulated office. Reads are real; sends are not — see --mcp-live.
 
-    run.ps1 --mcp gmail,ms365 "Draft a reply to the budget thread"
-    run.ps1 --mcp-help                  <- what each server needs before it works
+    python3 run_agent.py --mcp gmail,ms365 "Draft a reply to the budget thread"
+    python3 run_agent.py --mcp-help     <- what each server needs before it works
 
 Flags:
     --root PATH     working root; every path the agent touches must be inside it.
                     Repeat it for several folders: --root work --root personal
-    --shell         also allow run_command (PowerShell), still confirmed
+    --shell         also allow run_command, still confirmed (PowerShell on
+                    Windows, your login shell elsewhere)
     --yolo          skip confirmation prompts for overwrite/delete/move/shell
     --max-calls N   LLM call budget (default 20 simulated, 40 with --root/--mcp)
     --mcp LIST      comma-separated MCP servers from mcp/servers.json
@@ -80,6 +81,7 @@ You also have tools that act on the REAL computer, inside {root}
 
 
 def parse_flags(argv):
+    """Split the command line into options and the task text."""
     opts = {"root": [], "shell": False, "yolo": False, "max_calls": None,
             "tiers": False, "small": None, "deep": None, "office": False,
             "route_tools": False,
@@ -160,6 +162,7 @@ def build_llm(cfg, opts):
 
 
 def confirm(action, detail):
+    """Ask at the terminal before a risky action. No answer means no."""
     print(f"\n  the agent wants to {action}:\n    {detail}")
     try:
         return input("  allow? [y/N] ").strip().lower() in ("y", "yes")
@@ -173,6 +176,7 @@ def mcp_names(opts, cfg):
 
 
 def mcp_mode(opts, cfg):
+    """Draft, live or read-only: the flag first, then config.json, then draft."""
     return opts["mcp_mode"] or (cfg.get("mcp") or {}).get("mode") or "draft"
 
 
@@ -190,6 +194,7 @@ def start_mcp(names, mode, cfg, confirm_cb, root=None):
 
 
 def print_mcp_banner(summary, mode):
+    """Say which real accounts are connected and what the agent may do with them."""
     label = {"draft": "DRAFT — reads real, composes drafts, cannot send",
              "live": "LIVE — send/reply exposed, every write confirmed",
              "read_only": "READ-ONLY — no world-changing tools"}[mode]
@@ -202,6 +207,7 @@ def print_mcp_banner(summary, mode):
 
 
 def main():
+    """Load the config and profile, connect what the flags ask for, run the task, save the log."""
     with open(os.path.join(HERE, "config.json"), encoding="utf-8-sig") as f:
         cfg = json.load(f)
     assert "127.0.0.1" in OLLAMA_URL or "localhost" in OLLAMA_URL, "refusing non-local endpoint"

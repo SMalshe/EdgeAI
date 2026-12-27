@@ -96,5 +96,6 @@ def enable():
 
 
 def disable():
+    """Remove the sent and drafts tools from the registry."""
     for name in SPECS:
         TOOLS.pop(name, None)

@@ -30,6 +30,7 @@ _SWAP = [(re.compile(p, re.I), f" {r} ") for p, r in (
 
 
 def tokens(text):
+    """Words and word pairs, with ids, dates and the like replaced by placeholders."""
     text = str(text)
     for rx, r in _SWAP:
         text = rx.sub(r, text)
@@ -38,6 +39,8 @@ def tokens(text):
 
 
 class Tfidf:
+    """A small TF-IDF text encoder."""
+
     def __init__(self, vocab=None, idf=None):
         self.vocab, self.idf = vocab or {}, idf or []
 
@@ -54,6 +57,7 @@ class Tfidf:
         return self
 
     def transform(self, texts):
+        """One weighted word-count row per text."""
         X, cache = np.zeros((len(texts), len(self.vocab)), np.float32), {}
         for r, text in enumerate(texts):
             if text not in cache:
@@ -69,6 +73,8 @@ class Tfidf:
 
 
 class Featurizer:
+    """Turns StateViews into the number matrix a learned router reads."""
+
     def __init__(self, classes, blocks=BLOCKS, text="tfidf", size=1500, embed_model=None, embedder=None):
         self.classes, self.blocks = list(classes), tuple(b for b in BLOCKS if b in blocks)
         self.text, self.size, self.embed_model, self.embedder = text, size, embed_model, embedder
@@ -76,6 +82,7 @@ class Featurizer:
         self._requests = {}
 
     def fit(self, views, groups):
+        """Learn the vocabularies. Training scenarios only."""
         if self.text == "tfidf":
             if "request" in self.blocks:
                 self.request.fit([v.request for v in views], groups, self.size)
@@ -84,6 +91,7 @@ class Featurizer:
         return self
 
     def _text(self, model, texts):
+        """Encode texts by TF-IDF, or with an embedding model."""
         if self.text == "tfidf":
             return model.transform(texts)
         if self.embedder is None:
@@ -94,6 +102,7 @@ class Featurizer:
         return np.array([v if t.strip() else [0.0] * len(v) for t, v in zip(texts, vecs)], np.float32)
 
     def transform(self, views):
+        """One row per view, the chosen feature blocks side by side."""
         parts = []
         if "request" in self.blocks:
             parts.append(self._text(self.request, [v.request for v in views]))
@@ -106,6 +115,7 @@ class Featurizer:
         return np.concatenate(parts, axis=1)
 
     def _history(self, views):
+        """Which tools were used: the last two, and how often each."""
         n, at = len(self.classes), {t: i for i, t in enumerate(self.classes)}
         X = np.zeros((len(views), 3 * n), np.float32)
         for r, v in enumerate(views):
@@ -118,11 +128,13 @@ class Featurizer:
 
     @staticmethod
     def _meta(v):
+        """Progress and trouble counters, and which kinds of id are known."""
         return [min(1.0, v.step / 20), math.log1p(v.errors), math.log1p(v.rejected), math.log1p(v.stalled),
                 float(not v.history or v.history[-1][1]), float("email_id" in v.known),
                 float("event_id" in v.known), float("spreadsheet" in v.known)]
 
     def state(self):
+        """Everything needed to rebuild this featurizer."""
         s = {"classes": self.classes, "blocks": list(self.blocks), "text": self.text, "size": self.size,
              "embed_model": self.embed_model}
         for k in ("request", "observation"):
@@ -132,6 +144,7 @@ class Featurizer:
 
     @classmethod
     def load(cls, s, embedder=None):
+        """Rebuild a featurizer from state()."""
         f = cls(s["classes"], s["blocks"], s["text"], s["size"], s["embed_model"], embedder)
         for k in ("request", "observation"):
             setattr(f, k, Tfidf({w: i for i, w in enumerate(s[k]["vocab"])}, s[k]["idf"]))

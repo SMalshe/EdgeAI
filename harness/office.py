@@ -53,6 +53,7 @@ _OFFICE_EXTS = (".pptx", ".xlsx", ".docx", ".ppt", ".xls", ".doc", ".csv")
 
 
 def _resolve(files_dir, filename, ext):
+    """The safe path for a document: inside files_dir, with the right extension."""
     if not filename or not isinstance(filename, str):
         raise ToolError(f"'filename' must be a string ending in {ext}")
     name = os.path.basename(filename.strip())
@@ -99,6 +100,7 @@ def _repair_slide(s):
 
 
 def create_presentation(files_dir, filename, slides):
+    """Write a .pptx from a list of slides, repairing common mistakes in their shape."""
     path, name = _resolve(files_dir, filename, ".pptx")
     if not isinstance(slides, list) or not slides:
         raise ToolError("'slides' must be a non-empty list of objects like "
@@ -211,6 +213,7 @@ def _coerce_rows(rows):
 
 
 def create_spreadsheet(files_dir, filename, rows, sheet_name=None):
+    """Write a .xlsx from a list of rows."""
     path, name = _resolve(files_dir, filename, ".xlsx")
     rows = _coerce_rows(rows)
     if not isinstance(rows, list) or not rows or not all(isinstance(r, list) for r in rows):
@@ -260,6 +263,7 @@ def create_spreadsheet(files_dir, filename, rows, sheet_name=None):
 
 
 def read_spreadsheet(files_dir, filename):
+    """Read back every sheet of a .xlsx, as rows of values."""
     path, name = _resolve(files_dir, filename, ".xlsx")
     if not os.path.exists(path):
         raise ToolError(f"no spreadsheet named {name} exists yet")

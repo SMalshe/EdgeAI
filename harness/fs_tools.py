@@ -76,10 +76,12 @@ _DENY_WRITE = _default_deny()
 
 
 def _norm(p):
+    """An absolute path in one comparable form (case-folded on Windows)."""
     return os.path.normcase(os.path.abspath(p))
 
 
 def _within(path, root):
+    """True if path is root or somewhere below it."""
     path, root = _norm(path), _norm(root)
     return path == root or path.startswith(root.rstrip("\\/") + os.sep)
 
@@ -90,10 +92,12 @@ def _root_of(path):
 
 
 def _label_of(root):
+    """The short name the model knows this working folder by."""
     return next((l for l, r in _LABELS.items() if _norm(r) == _norm(root)), "")
 
 
 def _label_for(root, taken):
+    """Pick an unused short name for a working folder, from its last path part."""
     base = (os.path.basename(root.rstrip("\\/"))
             or root.strip("\\/").replace(":", "") or "root")
     label, n = base, 2
@@ -103,6 +107,7 @@ def _label_for(root, taken):
 
 
 def _roots_listing():
+    """The working folders and their labels, as shown to the model."""
     return "\n".join(f"{l}/  ({r})" for l, r in _LABELS.items())
 
 
@@ -139,6 +144,8 @@ def _resolve(rel, write=False):
 
 
 def _ask(action, detail):
+    """Get the user's permission. A refusal is raised as a tool error that tells the model not
+    to retry."""
     if _CONFIRM is None:
         return True
     if not _CONFIRM(action, detail):
@@ -162,6 +169,7 @@ def _rel(path):
 
 
 def _clip(text, limit=MAX_OUTPUT_CHARS):
+    """Cut long output and say how much was left out."""
     text = str(text)
     if len(text) <= limit:
         return text
@@ -171,6 +179,7 @@ def _clip(text, limit=MAX_OUTPUT_CHARS):
 # ------------------------------------------------------------------ tools ---
 
 def _list_dir(a):
+    """Tool: list a folder, or the working folders when there are several."""
     asked = str(a.get("path", ".") or ".").strip()
     if len(_ROOTS) > 1 and asked in (".", "", "/", "\\"):
         # There is no single "here" with several roots, so listing nothing in
@@ -195,6 +204,7 @@ def _list_dir(a):
 
 
 def _read_file(a):
+    """Tool: read a text file. Refuses files that are too large or binary."""
     path = _resolve(a.get("path"))
     if not os.path.isfile(path):
         raise ToolError(f"{_rel(path)} does not exist or is not a file")
@@ -209,6 +219,7 @@ def _read_file(a):
 
 
 def _write_file(a):
+    """Tool: create a file. Replacing an existing one needs permission."""
     path = _resolve(a.get("path"), write=True)
     content = a.get("content")
     if content is None:
@@ -223,6 +234,7 @@ def _write_file(a):
 
 
 def _append_file(a):
+    """Tool: add one line to the end of a file."""
     path = _resolve(a.get("path"), write=True)
     text = a.get("text")
     if text is None:
@@ -234,6 +246,7 @@ def _append_file(a):
 
 
 def _delete_path(a):
+    """Tool: delete a file or a whole folder, always with permission."""
     path = _resolve(a.get("path"), write=True)
     if not os.path.exists(path):
         raise ToolError(f"{_rel(path)} does not exist")
@@ -248,6 +261,7 @@ def _delete_path(a):
 
 
 def _move_path(a):
+    """Tool: move or rename, with permission, and never on top of something else."""
     src = _resolve(a.get("path"), write=True)
     dst = _resolve(a.get("to"), write=True)
     if not os.path.exists(src):
@@ -261,6 +275,7 @@ def _move_path(a):
 
 
 def _search_files(a):
+    """Tool: find a word in file names and file contents."""
     query = a.get("query")
     if not query:
         raise ToolError("missing required parameter 'query'")
@@ -307,6 +322,8 @@ SHELL_NAME = "PowerShell" if os.name == "nt" else "shell"
 
 
 def _run_command(a):
+    """Tool: run a shell command in the working folder. Off unless the run allowed it, and
+    confirmed each time."""
     if not _ALLOW_SHELL:
         raise ToolError("shell access is disabled for this agent; use the file tools instead")
     cmd = a.get("command")

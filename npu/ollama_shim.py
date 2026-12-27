@@ -117,6 +117,7 @@ def to_openai(req):
 
 
 def post_upstream(body):
+    """Forward a translated request to the NPU server."""
     data = json.dumps(body).encode()
     r = urllib.request.Request(f"{UPSTREAM}/v1/chat/completions", data=data,
                                headers={"Content-Type": "application/json"})
@@ -124,6 +125,7 @@ def post_upstream(body):
 
 
 class Handler(BaseHTTPRequestHandler):
+    """Answers Ollama's API, translating each call for the OpenAI-style server behind it."""
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt, *args):

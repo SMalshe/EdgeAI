@@ -41,6 +41,8 @@ from dataclasses import asdict, dataclass, fields, replace
 
 @dataclass(frozen=True)
 class Profile:
+    """One model's tuning: whether to plan, how often to verify, how many repeats to allow, how
+    long a reply may be."""
     label: str = "default"
     rationale: str = ""
 
@@ -89,6 +91,7 @@ class Profile:
     max_calls: int = 14
 
     def to_dict(self):
+        """Plain dict form, for logs and the app."""
         return asdict(self)
 
 

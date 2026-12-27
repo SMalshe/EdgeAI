@@ -192,7 +192,7 @@ harness change:
     "gmail": {
       "command": "python3",
       "args": ["-m", "mcp.servers.gmail"],
-      "cwd": "${STANDALONE}"
+      "cwd": "${PROJECT}"
     }
 
 Replace them in this order, worst-first:

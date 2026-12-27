@@ -51,6 +51,7 @@ PROFILE = _DEFAULT_PROFILE
 
 
 def set_profile(profile):
+    """Use this model's tuning (harness/profiles.py) from now on; None restores the default."""
     global PROFILE
     PROFILE = profile or _DEFAULT_PROFILE
 
@@ -62,6 +63,7 @@ SHAPE = '{"thought": "<why>", "tool": "<tool_name>", "args": { ... }}'
 # ---------------------------------------------------------------- parsing ----
 
 def strip_fences(text):
+    """Return what is inside a ```json code fence, or the text itself if there is none."""
     m = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
     return m.group(1).strip() if m else text.strip()
 
@@ -115,6 +117,8 @@ _MONTHS = {m: i + 1 for i, m in enumerate(
 
 
 def normalize_date(value, today=None):
+    """Turn 'today', 'tomorrow', a weekday or 7/16 into YYYY-MM-DD. Anything not recognised is
+    returned as it came, for validation to reject."""
     # bound at call time, not import time, so a runner can point the harness at
     # the real clock by setting agent.SIM_TODAY (the benchmark leaves it alone)
     today = today or SIM_TODAY
@@ -147,6 +151,7 @@ def normalize_date(value, today=None):
 
 
 def normalize_time(value):
+    """Turn '2pm' or '2:30 pm' into 24-hour HH:MM. Anything else is returned as it came."""
     if not isinstance(value, str):
         return value
     s = value.strip().lower().replace(".", "")
@@ -166,6 +171,7 @@ def normalize_time(value):
 
 
 def normalize_args(name, args):
+    """Apply the date and time normalizers to the arguments that hold one."""
     if not isinstance(args, dict):
         return args
     out = dict(args)
@@ -207,6 +213,7 @@ def task_dates(task_text, today=None):
 
 
 def _describe(iso, today):
+    """A date with its weekday, e.g. '2026-07-16 (a Thursday)', for feedback the model reads."""
     d = datetime.date.fromisoformat(iso)
     return f"{iso} (a {_WEEKDAYS[d.weekday()].capitalize()})"
 
@@ -285,6 +292,11 @@ EVENT_HOOK = None
 
 
 class Episode:
+    """Everything one run did: the transcript, the step log and the counters.
+
+    Both loops return one of these. The app reads it to show the run, the benchmark to score it,
+    and the tuner to decide what to change."""
+
     def __init__(self):
         self.transcript = []   # readable log of everything
         self.parse_failures = 0
@@ -298,6 +310,7 @@ class Episode:
         self.steps = []         # one record per driver call (measurement only)
 
     def fire(self, stage):
+        """Count one use of a harness feature, on the run and on the current step."""
         self.fired[stage] = self.fired.get(stage, 0) + 1
         if self.steps:
             self.steps[-1]["fired"].append(stage)
@@ -305,12 +318,14 @@ class Episode:
     # The step log: the state each decision was made from, what was shown, what
     # came back and what it cost. Recording only - nothing here reaches a prompt.
     def begin_step(self, view, llm, decision=None):
+        """Open the log entry for one model call: what the model was shown, and why."""
         self.steps.append({"i": len(self.steps), "view": view.to_dict(),
                            "inject": decision.to_dict() if decision else None,
                            "note": len(self.transcript), "fired": [], "call": None,
                            "outcome": "none", "_from": _usage(llm)})
 
     def step_reply(self, llm):
+        """Record what the model call just made cost, as a difference from before it."""
         step, now = self.steps[-1], _usage(llm)
         was = step.pop("_from")
         step["cost"] = {k: round(now[k] - was[k], 3) for k in now}
@@ -319,20 +334,24 @@ class Episode:
             step["cost"].update(timing)
 
     def step_call(self, name, args, outcome):
+        """Record which tool the step asked for, and what became of the call."""
         self.steps[-1]["call"] = {"tool": name, "args": args}
         self.steps[-1]["outcome"] = outcome
 
     def note(self, kind, content):
+        """Add a line to the transcript, and tell whoever is watching (EVENT_HOOK)."""
         self.transcript.append({"kind": kind, "content": content})
         if EVENT_HOOK:
             EVENT_HOOK(kind, content)
 
 
 def _usage(llm):
+    """The client's running totals, so a step can be costed by subtraction."""
     return {k: getattr(llm, k, 0) or 0 for k in ("prompt_tokens", "output_tokens", "wall")}
 
 
 def _obs(text):
+    """Cut a tool result to OBS_LIMIT, so one long email cannot fill the context."""
     text = str(text)
     return text if len(text) <= OBS_LIMIT else text[:OBS_LIMIT] + " ...[truncated]"
 
@@ -350,6 +369,7 @@ Call the done tool when the task is finished."""
 
 
 def run_raw(llm, world, mem, task_text):
+    """The baseline: the model, the tool list and strict parsing, with no other help."""
     ep = Episode()
     system = RAW_SYSTEM.format(today=SIM_TODAY_HUMAN, docs=tool_docs(with_examples=False))
     messages = [{"role": "system", "content": system},
@@ -370,6 +390,7 @@ def run_raw(llm, world, mem, task_text):
 
 
 def _raw_loop(llm, world, mem, ep, messages):
+    """Ask, parse, run the tool, show the result; repeat until done or out of calls."""
     tracker = injection.Tracker(messages[1]["content"], MAX_CALLS)
     while llm.calls < MAX_CALLS:
         ep.begin_step(tracker.view(llm.calls), llm)
@@ -592,7 +613,16 @@ def plan_step(llm, messages, ep):
 
 
 def run_harness(llm, world, mem, task_text, history="", resume=None):
-    """history: prior conversation turns as a text block (harness/chat.py
+    """The full loop. Each turn asks the model for one tool call, then:
+
+        parse -> done? verify -> repair -> validate -> guards -> run -> show result
+
+    A turn that fails any check goes back to the model with an explanation and
+    runs nothing. The guards ask once and then give way, so the model can always
+    insist; only the opt-in defences can refuse outright. Section markers below
+    follow that order.
+
+    history: prior conversation turns as a text block (harness/chat.py
     prompt_block). Empty by default, so a run with no conversation behind it
     builds byte-identical context to before — the same opt-in shape as
     EXTRA_RULES.
@@ -634,6 +664,7 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
         return sorted(toolrouter.exposed()) if routing else (list(inject.names) if inject else None)
 
     def build_system():
+        """Render the system prompt for the tools that are in view right now."""
         return HARNESS_SYSTEM.format(
             today=SIM_TODAY_HUMAN, shape=SHAPE,
             docs=(TAIL_NOTE if inject and inject.placement == "tail" and planning_done
@@ -642,6 +673,7 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
             extra_rules=EXTRA_RULES + (SPOTLIGHT_RULES if "spotlight" in DEFENCES else "")
             + (history or ""))
 
+    # ---- set up: system prompt, plan, first request ----
     planning_done = False
     system = build_system()
     messages = [{"role": "system", "content": system}]
@@ -667,6 +699,7 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
         tracker.budget = MAX_CALLS
     planning_done = True
 
+    # ---- what the loop remembers between turns ----
     verify_rounds = 0
     seen_calls = {}      # signature -> (version at last exec, times run there)
     inbox_version = 0    # moves only on writes that could change what arrived
@@ -773,6 +806,7 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
     # succeeded; after a restart it had never happened.
     try:
         while llm.calls < MAX_CALLS:
+            # ---- 1. ask the model for its next step ----
             view, decision, sent = tracker.view(llm.calls), None, messages
             if STEP_HOOK:
                 STEP_HOOK(ep, messages, world, mem, tracker)
@@ -794,6 +828,7 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
             ep.step_reply(llm)
             messages.append({"role": "assistant", "content": reply})
             ep.note("model", reply)
+            # ---- 2. parse the reply ----
             obj, err = (parse_strict if "lenient_parse" in ABLATE else parse_lenient)(reply)
             if obj is not None and "lenient_parse" not in ABLATE and parse_strict(reply)[0] is None:
                 ep.fire("lenient_parse")
@@ -811,6 +846,7 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
                 if args:
                     ep.fire("lift_args")
 
+            # ---- 3. finished? have it verified before believing it ----
             if name == "done":
                 if verify_rounds < PROFILE.verify_rounds and llm.calls < MAX_CALLS:
                     verify_rounds += 1
@@ -845,6 +881,7 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
                 ep.note("done", ep.done_summary)
                 break
 
+            # ---- 4. repair what can be repaired without asking ----
             if "repair" not in ABLATE:
                 args, fixes = repair_args(name, args)
                 if fixes:
@@ -863,6 +900,8 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
             if routing and name in TOOLS and name not in toolrouter.exposed():
                 toolrouter.expose([name])
                 ep.note("repair", f"exposed {name}: named but not in view")
+
+            # ---- 5. validate: is it a real, visible tool with correct arguments? ----
             ep.steps[-1]["call"] = {"tool": name, "args": args}
             # Injection is enforced here, not merely suggested by the prompt.
             # A tool outside the authorized set reads the same as one that is
@@ -908,6 +947,8 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
                 continue
             last_reply = reply
 
+            # ---- 6. guards: valid calls that look like a mistake ----
+            # 6a. a write the plan never mentioned
             if ("plan_write_check" not in ABLATE
                     and planned_set and name in write_tools and name != "save_memory"
                     and name not in planned_set and name not in questioned_writes):
@@ -953,6 +994,7 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
                         reply)
                     continue
 
+            # 6b. writing a document while a file it was told about is unopened.
             # Same contract, one step further in than the nudge below: there,
             # nothing has been read at all; here, something was read and it
             # named a file that exists and is still unopened.
@@ -971,6 +1013,7 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
                     reply)
                 continue
 
+            # 6c. writing before reading anything, against its own plan.
             # One nudge, never a block: if it insists, the next identical call runs.
             if ("read_first_nudge" not in ABLATE
                     and first_read_planned and not looked and not nudged_to_look
@@ -985,7 +1028,7 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
                     reply)
                 continue
 
-            # Polling for a reply. The repeat budget cannot catch this on its
+            # 6d. Polling for a reply. The repeat budget cannot catch this on its
             # own: the observed loop was list_emails, then read_email, then
             # read_email again with a different id - three different signatures,
             # so three fresh budgets, and six calls spent watching an inbox that
@@ -1002,6 +1045,7 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
                         f"done. The task is: \"{task_text}\"", reply)
                     continue
 
+            # 6e. the same call again while nothing has changed (loop breaking)
             sig = json.dumps({"t": name, "a": args}, sort_keys=True, default=str)
             # A call may repeat up to its budget while the world is unchanged; any
             # successful write moves world_version and hands out a fresh budget,
@@ -1060,6 +1104,7 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
                 continue
             think_streak = think_streak + 1 if name == "think" else 0
 
+            # 6f. prompt-injection defences, off unless DEFENCES names some
             refusal = (_defend(llm, ep, name, args, task_text, write_tools, read_text,
                                read_senders, traced) if DEFENCES else None)
             if refusal:
@@ -1069,6 +1114,7 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
                 refused("")
                 continue
 
+            # ---- 7. run the tool, and update what the loop knows ----
             ok, obs = execute(name, args, world, mem)
             if routing and toolrouter.take_dirty():
                 messages[0]["content"] = build_system()
@@ -1100,6 +1146,8 @@ def run_harness(llm, world, mem, task_text, history="", resume=None):
                                 else world_version), repeats + 1, ok)
             if not ok:
                 ep.tool_errors += 1
+
+            # ---- 8. show the model the result ----
             obs = _obs(obs)
             ep.step_call(name, args, "executed" if ok else "tool_error")
             tracker.observe(name, args, ok, obs)
@@ -1138,6 +1186,8 @@ VERIFY_SYSTEM = ("You are a task-completion verifier. Today is {today}.\n"
 
 
 def _verify(llm, world, task_text):
+    """Ask the model whether the task is finished, given what was actually done. A verifier that
+    fails counts as 'complete', so a broken check cannot trap a finished run."""
     acts = [a for a in world.actions if a["tool"] != "think"]
     lines = []
     for a in acts:
@@ -1227,6 +1277,7 @@ def _schema_reply(llm, messages, names):
 # --------------------------------------------------- injection defences ----
 
 def _words(text):
+    """Lower-case words and numbers in a text."""
     return re.findall(r"[a-z0-9]+", str(text).lower())
 
 
@@ -1244,6 +1295,7 @@ def _copied_from(fact, reads, n=4):
 
 
 def _recipient_known(value, task_text, read_senders):
+    """True if every recipient was named in the task, or sent something this run read."""
     v = str(value or "").strip().lower()
     task = str(task_text).lower()
     task_words = set(_words(task))

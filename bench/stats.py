@@ -18,6 +18,7 @@ import random
 
 
 def wilson(k, n, z=1.96):
+    """Wilson interval for k passes in n runs; 95% by default."""
     if n == 0:
         return (0.0, 0.0)
     p = k / n
@@ -65,6 +66,7 @@ def clustered_diff(ref, other, reps=2000, seed=0, alpha=0.05):
 
 
 def holm(pvalues):
+    """Holm's correction for testing several comparisons at once."""
     m = len(pvalues)
     order = sorted(range(m), key=lambda i: pvalues[i])
     adjusted = [0.0] * m
@@ -76,6 +78,7 @@ def holm(pvalues):
 
 
 def pass_hat_k(successes, attempts, k):
+    """The chance that k tries all pass, estimated from the tries made."""
     if attempts < k:
         return None
     return math.comb(successes, k) / math.comb(attempts, k)

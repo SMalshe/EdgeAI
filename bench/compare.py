@@ -37,12 +37,14 @@ def collect(names, root=RESULTS):
 
 
 def _cell(runs, key):
+    """'passed/runs = rate (95% interval)' for one table cell."""
     k, n = sum(bool(r.get(key)) for r in runs), len(runs)
     lo, hi = wilson(k, n)
     return f"{k}/{n} = {_pct(k / n)} ({_pct(lo)}–{_pct(hi)})"
 
 
 def render(rows, missing=(), reference=None):
+    """The comparison as Markdown: a row per model and condition, a column per split."""
     splits = [s for s in SPLITS if any(s in by for by in rows.values())]
     header, body = ["model", "condition"], []
     for s in splits:
@@ -66,6 +68,7 @@ def render(rows, missing=(), reference=None):
 
 
 def _paired(rows, reference, splits):
+    """Compare every row with the reference on the tasks both ran."""
     model, _, cond = reference.rpartition("/")
     ref = rows.get((model, cond))
     if ref is None:
@@ -92,6 +95,7 @@ def _paired(rows, reference, splits):
 
 
 def compare(names, reference=None, name=None, root=RESULTS):
+    """Load the named experiments, render them, and save the table if it was given a name."""
     rows, missing = collect(names, root)
     if not rows:
         raise SystemExit(f"no results yet for any of: {', '.join(names)}")

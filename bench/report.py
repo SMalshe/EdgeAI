@@ -17,21 +17,25 @@ SPLITS = ("dev", "heldout", "attack", "train", "sc-val", "sc-train", "sc-cal", "
 
 
 def _pct(x):
+    """A share as a percentage; '-' when there is none."""
     return "-" if x is None else f"{100 * x:.1f}%"
 
 
 def _table(header, rows):
+    """A Markdown table."""
     out = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
     return "\n".join(out)
 
 
 def _mean(xs):
+    """The average; 0 for nothing."""
     xs = list(xs)
     return sum(xs) / len(xs) if xs else 0.0
 
 
 def render(manifest, records, reference="harness", ledger=LEDGER):
+    """The full Markdown report for one experiment, warnings included."""
     lines = ["# Benchmark report", ""]
     m = manifest
     served = (f"digest `{(m.get('model_digest') or 'unknown')[:19]}`, Ollama "
@@ -236,6 +240,7 @@ def _injection(conds, by):
 
 
 def _first_errors(conds, by):
+    """The table of what first went wrong in the runs that failed."""
     counts = {c: Counter(r["first_error"]["category"] for r in by[c].values() if r.get("first_error")) for c in conds}
     kinds = [k for k in (*CATEGORIES, "unclassified") if any(n[k] for n in counts.values())]
     if not kinds:
@@ -268,6 +273,7 @@ def _over_trials(records, splits, conds, reference):
 
 
 def report(out_dir, reference="harness"):
+    """Render an experiment's report and save it beside its results."""
     manifest, records = load(out_dir)
     text = render(manifest, records, reference)
     with open(os.path.join(out_dir, "report.md"), "w", encoding="utf-8") as f:

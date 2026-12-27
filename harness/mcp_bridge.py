@@ -101,6 +101,7 @@ class MCPClient:
         self._initialize()
 
     def _read_stdout(self):
+        """Reader thread: queue each JSON message the server prints."""
         for line in self.proc.stdout:
             line = line.strip()
             if not line:
@@ -112,11 +113,13 @@ class MCPClient:
         self._inbox.put({"__eof__": True})
 
     def _drain_stderr(self):
+        """Reader thread: keep the last lines of stderr for error messages."""
         for line in self.proc.stderr:
             self._stderr_tail.append(line)
             del self._stderr_tail[:-40]  # keep only the last 40 lines for error context
 
     def _send(self, msg):
+        """Write one JSON-RPC message, or explain that the server has exited."""
         with self._write_lock:
             if self.proc.poll() is not None:
                 raise ToolError(f"MCP server {self.id!r} has exited "
@@ -125,6 +128,7 @@ class MCPClient:
             self.proc.stdin.flush()
 
     def _request(self, method, params, timeout):
+        """Send a request and wait for its own reply, up to a timeout."""
         rid = next(self._ids)
         self._send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params or {}})
         end = time.time() + timeout
@@ -147,9 +151,11 @@ class MCPClient:
             return msg.get("result", {})
 
     def _notify(self, method, params=None):
+        """Send a message that expects no reply."""
         self._send({"jsonrpc": "2.0", "method": method, "params": params or {}})
 
     def _initialize(self):
+        """The handshake every MCP server requires before anything else."""
         self._request("initialize", {
             "protocolVersion": PROTOCOL_VERSION,
             "capabilities": {},
@@ -158,6 +164,7 @@ class MCPClient:
         self._notify("notifications/initialized")
 
     def list_tools(self):
+        """Every tool the server offers, following its pages."""
         tools, cursor = [], None
         while True:
             params = {"cursor": cursor} if cursor else {}
@@ -197,6 +204,7 @@ class MCPClient:
 # -------------------------------------------------------------- adapting ----
 
 def _clip(text, limit=OBS_CLIP):
+    """Cut a long server result before it reaches the model."""
     text = str(text)
     return text if len(text) <= limit else text[:limit] + " ...[truncated]"
 
@@ -269,6 +277,7 @@ def _type_desc(node, root, depth=0, max_depth=2, max_keys=6):
 
 
 def _placeholder(schema, root=None, depth=0):
+    """An example value that fits a JSON schema, for the tool's usage example."""
     node = _deref(schema, root if root is not None else {})
     for branch in (node.get("anyOf") or node.get("oneOf") or []):
         b = _deref(branch, root or {})
@@ -339,6 +348,7 @@ def _example_for(harness_name, schema, hint=None):
 
 
 def _is_write(name, server_cfg):
+    """Whether a tool changes something. The config's own lists win; otherwise the name decides."""
     keep_read = {k.lower() for k in server_cfg.get("read_tools", [])}
     force_write = {k.lower() for k in server_cfg.get("write_tools", [])}
     n = name.lower()
@@ -352,6 +362,7 @@ def _is_write(name, server_cfg):
 def _make_executor(client, mcp_name, is_write):
     """The TOOLS 'run' callable. Confirms writes, raises ToolError on MCP error."""
     def run(world, mem, args):
+        """Call the server's tool, asking the user first if it writes."""
         if is_write and _CONFIRM is not None:
             detail = f"{client.id}: {mcp_name} {json.dumps(args, ensure_ascii=False, default=str)[:240]}"
             if not _CONFIRM("call the tool", detail):
@@ -365,6 +376,8 @@ def _make_executor(client, mcp_name, is_write):
 
 
 def _register(client, tool, server_cfg, prefix, draft_only, seen_names):
+    """Add one server tool to the registry, or return None if it must stay hidden. In draft mode
+    a tool that would send something to a person is never registered at all."""
     mcp_name = tool.get("name")
     if not mcp_name:
         return None
@@ -480,6 +493,7 @@ def mail_rules(mode="draft"):
 
 
 def shutdown():
+    """Stop every connected server."""
     for c in _CLIENTS:
         c.close()
     _CLIENTS.clear()

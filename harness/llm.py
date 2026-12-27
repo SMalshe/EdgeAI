@@ -37,6 +37,9 @@ def _check(resp, model):
 
 
 class LLM:
+    """Client for one local Ollama model. Counts calls, tokens and time, which is what the call
+    budget is enforced against."""
+
     def __init__(self, model, num_ctx=8192, temperature=0.0, timeout=900,
                  keep_alive="30m", seed=42):
         self.model = model
@@ -50,6 +53,7 @@ class LLM:
         self.reset_usage()
 
     def reset_usage(self):
+        """Zero the counters, for the start of a new run."""
         self.calls = 0
         self.prompt_tokens = 0
         self.output_tokens = 0
@@ -80,6 +84,7 @@ class LLM:
         return self._send(payload, role)
 
     def _payload(self, messages, force_json, num_predict, keep_alive, schema):
+        """The request body for Ollama's /api/chat."""
         payload = {
             "model": self.model,
             "messages": messages,
@@ -99,6 +104,7 @@ class LLM:
         return payload
 
     def _send(self, payload, role):
+        """Send one request, streamed when someone is watching, and add its cost to the totals."""
         # role is accepted so a plain LLM is drop-in interchangeable with the
         # tiered ModelRouter (which selects a model from it); here it only
         # labels the stream events.

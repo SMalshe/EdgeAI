@@ -218,6 +218,7 @@ def _step(knob, current, delta):
 
 
 def _op_budget(sig, knobs):
+    """Raise the call budget when runs end unfinished at the ceiling."""
     if sig["exhaustion"] < 0.34:
         return None
     new = _step("max_calls", knobs["max_calls"], +6)
@@ -231,6 +232,7 @@ def _op_budget(sig, knobs):
 
 
 def _op_json(sig, knobs):
+    """Shorten replies when the model's JSON keeps failing to parse."""
     if sig["parse_per_call"] < 0.15:
         return None
     new = _step("num_predict", knobs["num_predict"], -100)
@@ -244,6 +246,7 @@ def _op_json(sig, knobs):
 
 
 def _op_verify(sig, knobs):
+    """Verify less when rejections lead to no further work."""
     if sig["wasted_verify"] < 0.34:
         return None
     new = _step("verify_rounds", knobs["verify_rounds"], -1)
@@ -257,6 +260,7 @@ def _op_verify(sig, knobs):
 
 
 def _op_plan(sig, knobs):
+    """Allow a longer plan when many calls are rejected as invalid."""
     if sig["invalid_per_call"] < 0.2 or not knobs.get("plan", True):
         return None
     new = _step("plan_max_steps", knobs["plan_max_steps"], +1)
@@ -312,11 +316,13 @@ class Ledger:
                             pass
 
     def append(self, entry):
+        """Add an entry to the change log."""
         self.entries.append(entry)
         with open(self.path, "a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     def _rewrite(self):
+        """Write the whole log back, after an entry's status changed."""
         with open(self.path, "w", encoding="utf-8") as f:
             for e in self.entries:
                 f.write(json.dumps(e, ensure_ascii=False) + "\n")
@@ -335,6 +341,7 @@ class Ledger:
         return ""
 
     def outstanding(self, model):
+        """The latest change still being tried on this model, if any."""
         for e in reversed(self.entries):
             if e.get("model") == model and e.get("status") == "applied":
                 return e
@@ -358,6 +365,7 @@ class Ledger:
         self._rewrite()
 
     def retired(self, model):
+        """Changes that were reverted for this model, and so are not proposed again."""
         return {e["operator"] for e in self.entries
                 if e.get("model") == model and e.get("status") == "reverted"}
 
@@ -452,6 +460,7 @@ def tune(agent_dir, apply=False):
 
 
 def format_report(report):
+    """The tuner's findings as text for the terminal."""
     out = [f"model: {report['model']}   runs with metrics: {report['runs']}"]
     sig = report["signature"]
     if sig["runs"]:
@@ -480,6 +489,7 @@ def format_report(report):
 
 
 def main():
+    """Command line: report on an agent's logs, and change its profile with --apply."""
     ap = argparse.ArgumentParser(description="Tune an agent's profile from its run logs")
     ap.add_argument("--agent", default=".", help="agent folder (holds config.json and logs/)")
     ap.add_argument("--apply", action="store_true", help="write the change, not just report it")

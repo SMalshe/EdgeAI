@@ -12,6 +12,7 @@ from .world import ToolError
 
 
 def _fmt(result):
+    """A tool result as text for the model."""
     if isinstance(result, str):
         return result
     return json.dumps(result, ensure_ascii=False, default=str)
@@ -217,6 +218,7 @@ def execute(name, args, world, mem):
 
 
 def _execute(name, args, world, mem):
+    """Run a tool. Returns (ok, text); a failure becomes an ERROR text, not an exception."""
     if name not in TOOLS:
         return False, f"ERROR: unknown tool {name!r}. Valid tools: {', '.join(TOOLS)}"
     spec = TOOLS[name]

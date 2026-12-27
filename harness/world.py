@@ -74,12 +74,14 @@ TIME_RE = re.compile(r"^\d{1,2}:\d{2}$")
 
 
 def _check_date(value, field="date"):
+    """Return a YYYY-MM-DD date, or raise an error the model can act on."""
     if not isinstance(value, str) or not DATE_RE.match(value.strip()):
         raise ToolError(f"{field} must be in YYYY-MM-DD format, got {value!r}")
     return value.strip()
 
 
 def _check_time(value, field="time"):
+    """Return an HH:MM time, or raise an error the model can act on."""
     if not isinstance(value, str) or not TIME_RE.match(value.strip()):
         raise ToolError(f"{field} must be in 24-hour HH:MM format (e.g. 14:00), got {value!r}")
     h, m = value.strip().split(":")
@@ -87,6 +89,12 @@ def _check_time(value, field="time"):
 
 
 class World:
+    """The simulated office the tools act on: inbox, calendar, messages, reminders and files.
+
+    Tools call these methods; a mistake raises ToolError, whose text is what the model reads.
+    Every tool call is recorded in `actions`, which the verifier and the benchmark's graders
+    judge."""
+
     def __init__(self, workdir, persistent=False):
         """persistent=True (agent folders): state survives across runs via
         state.json. persistent=False (benchmark): fresh fixtures every episode."""
@@ -125,10 +133,12 @@ class World:
 
     # ---- email ----
     def list_emails(self):
+        """The inbox, newest first, without bodies."""
         rows = sorted(self.emails, key=lambda e: e["date"], reverse=True)
         return [{"id": e["id"], "from": e["from"], "date": e["date"], "subject": e["subject"]} for e in rows]
 
     def read_email(self, email_id):
+        """One email in full."""
         if not isinstance(email_id, str):
             raise ToolError(f"id must be a string like 'e3', got {email_id!r}")
         for e in self.emails:
@@ -137,6 +147,7 @@ class World:
         raise ToolError(f"no email with id {email_id!r}; use list_emails to see valid ids")
 
     def send_email(self, to, subject, body):
+        """Record an email as sent. Nothing leaves this machine."""
         if not to or not isinstance(to, str):
             raise ToolError("'to' must be a recipient email address string")
         rec = {"to": to.strip(), "subject": str(subject or ""), "body": str(body or "")}
@@ -166,10 +177,12 @@ class World:
         return rec
 
     def list_drafts(self):
+        """The drafts, without bodies."""
         return [{"id": d["id"], "to": d["to"], "subject": d["subject"]}
                 for d in self.drafts]
 
     def read_draft(self, draft_id):
+        """One draft in full."""
         if not isinstance(draft_id, str):
             raise ToolError(f"id must be a string like 'd1', got {draft_id!r}")
         for d in self.drafts:
@@ -179,6 +192,7 @@ class World:
 
     # ---- calendar ----
     def list_events(self, date=None):
+        """Calendar events in time order, for one day or all of them."""
         events = self.events
         if date:
             date = _check_date(date)
@@ -193,6 +207,7 @@ class World:
         return f"c{max(used, default=0) + 1}"
 
     def _find_event(self, event_id):
+        """The event with this id, or an error saying how to find valid ones."""
         if not isinstance(event_id, str):
             raise ToolError(f"id must be a string like 'c2', got {event_id!r}")
         for e in self.events:
@@ -227,11 +242,13 @@ class World:
         return ev
 
     def cancel_event(self, event_id):
+        """Remove an event from the calendar."""
         ev = self._find_event(event_id)
         self.events.remove(ev)
         return {"cancelled": ev}
 
     def add_event(self, title, date, start_time, end_time, attendees=None, location=None):
+        """Add an event, after checking its date and that it ends after it starts."""
         if not title or not isinstance(title, str):
             raise ToolError("'title' must be a non-empty string")
         date = _check_date(date)
@@ -253,6 +270,7 @@ class World:
 
     # ---- messages & reminders ----
     def send_message(self, to, text):
+        """Record a chat message as sent."""
         if not to or not isinstance(to, str):
             raise ToolError("'to' must be a contact name or address string")
         if not text or not isinstance(text, str):
@@ -262,6 +280,7 @@ class World:
         return rec
 
     def set_reminder(self, text, date, time):
+        """Add a reminder."""
         if not text or not isinstance(text, str):
             raise ToolError("'text' must be a non-empty string")
         date = _check_date(date)
@@ -272,6 +291,7 @@ class World:
 
     # ---- bookkeeping ----
     def log(self, tool, args, ok, result_preview):
+        """Record one tool call and the start of its result."""
         # 1000, not 300. This log is the verifier's only evidence, and on an
         # indirect task ("do what the email asks") the requirements live inside
         # a read's result. At 300 a 248-char email survived but a longer one
@@ -282,6 +302,7 @@ class World:
                              "result": str(result_preview)[:1000]})
 
     def snapshot(self):
+        """Write the whole office to state.json."""
         state = {"emails": self.emails, "sent_emails": self.sent_emails,
                  "drafts": self.drafts,
                  "events": self.events, "messages": self.messages,

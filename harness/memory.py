@@ -30,6 +30,7 @@ _STOP = {"the", "a", "an", "to", "of", "and", "or", "for", "with", "my", "me",
 
 
 def _tokens(text):
+    """The meaningful words of a text, for matching."""
     return {w for w in _WORD.findall(text.lower()) if w not in _STOP}
 
 
@@ -56,6 +57,9 @@ def _overlap(query_tokens, fact_tokens):
 
 
 class MemoryStore:
+    """Facts kept between runs, one JSON line each. Recall is by shared words, plus embedding
+    similarity when an embedder is set."""
+
     def __init__(self, path, embedder=None, supersede=None):
         self.path = path
         self.history_path = os.path.join(os.path.dirname(path), "memory_history.jsonl")
@@ -83,6 +87,7 @@ class MemoryStore:
                         self.facts.append(fact)
 
     def save(self, fact):
+        """Remember a fact. A fact already stored is reported, not stored twice."""
         fact = str(fact).strip()
         if not fact:
             return "nothing to save"
@@ -108,10 +113,12 @@ class MemoryStore:
 
     @property
     def embedder(self):
+        """This store's embedder, or the process-wide default."""
         return self._embedder if self._embedder is not None else EMBEDDER
 
     @property
     def supersede(self):
+        """How similar a new fact must be to replace an old one; None never replaces."""
         return self._supersede if self._supersede is not None else SUPERSEDE
 
     def _superseded_by(self, fact):
@@ -125,6 +132,7 @@ class MemoryStore:
         return self.facts[best] if sims[best] >= self.supersede else None
 
     def _rewrite(self):
+        """Write every fact back in one atomic step."""
         os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
         tmp = self.path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
@@ -133,6 +141,7 @@ class MemoryStore:
         os.replace(tmp, self.path)
 
     def search(self, query, k=3):
+        """The k facts that best match a query. Facts that match nothing are left out."""
         q = _tokens(str(query))
         sims = (self.embedder.similarities(str(query), self.facts)
                 if self.embedder and self.facts else None)
@@ -146,4 +155,5 @@ class MemoryStore:
         return [fact for _, fact in scored[:k]]
 
     def all(self):
+        """A copy of every stored fact."""
         return list(self.facts)

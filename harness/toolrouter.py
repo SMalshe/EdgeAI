@@ -96,10 +96,12 @@ _DIRTY = False
 
 
 def _tokens(text):
+    """The meaningful words of a text, for matching."""
     return {w for w in _WORD.findall(str(text).lower()) if w not in _STOP}
 
 
 def _expand(tokens):
+    """Add synonyms, so 'deck' also finds the presentation tool."""
     out = set(tokens)
     for t in tokens:
         if t in SYNONYMS:
@@ -197,10 +199,12 @@ def end():
 
 
 def exposed():
+    """The tools currently in view."""
     return set(_EXPOSED)
 
 
 def is_routing():
+    """Whether routing is on for this run."""
     return bool(_EXPOSED)
 
 
@@ -231,6 +235,7 @@ def find(need, limit=6):
 
 
 def _run_request(world, memory, args):
+    """Tool: bring the tools matching a described need into view."""
     need = str(args.get("need") or "").strip()
     if not need:
         return "Describe what you are trying to do, e.g. {\"need\": \"read a spreadsheet\"}"

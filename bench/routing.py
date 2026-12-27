@@ -40,11 +40,13 @@ CORE = set(toolrouter.CORE) | {"request_tools"}
 
 
 def _needed(task):
+    """The tools a perfect agent uses for this task, beyond those always shown."""
     calls, _ = FAMILIES[task.family].oracle(task)
     return {name for name, _ in calls} - CORE
 
 
 def _route(prompt, embedder):
+    """The tools routing picks for a request, with or without embeddings."""
     toolrouter.EMBED = embedder
     try:
         return toolrouter.select(prompt)
@@ -98,6 +100,7 @@ def measure(embedder, split="all"):
 
 
 def render(rows, model):
+    """The measurements as a Markdown table."""
     out = [f"# Routing and memory recall ({model or 'no embedding model'})", "",
            "| measure | keyword | keyword + embedding |", "|---|---|---|"]
     out += [f"| {a} | {b} | {c} |" for a, b, c in rows]
