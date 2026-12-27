@@ -1,0 +1,10 @@
+{
+  "name": "Agent 8B",
+  "model": "ai-hub-models/Llama-v3.1-8B-Instruct",
+  "note": "Llama 3.1 8B on the Hexagon NPU via GenieX — harness profile: balanced (NPU)",
+
+  "mcp": {
+    "enable": ["ms365-personal"],
+    "mode": "draft"
+  }
+}
