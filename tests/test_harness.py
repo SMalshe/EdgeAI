@@ -4,7 +4,7 @@ Stdlib unittest, no pytest, no fixtures: `python -m tests.test_harness` from
 the repository root. The harness has process-global state (the TOOLS registry, the
 fs_tools root, the agent profile), so tests that touch it put it back.
 
-    ../.venv/bin/python -m tests.test_harness
+    python3 -m tests.test_harness
 """
 import datetime
 import json

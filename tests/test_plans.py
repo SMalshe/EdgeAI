@@ -1,4 +1,4 @@
-"""The future plans' code, offline: scripted models, a fake embedder and a fake
+"""The research plans' code, offline: scripted models, a fake embedder and a fake
 τ-bench environment stand in for every server, so nothing here needs a model,
 a network or a GPU."""
 import contextlib

@@ -1,8 +1,8 @@
 # Future plans
 
-Six improvements, in the order they should be done, and a research plan (7) that
-stands on its own. Each of the six builds on the one before it: the schema change simplifies the harness, the ablation measures what
-is left, the public benchmark makes the numbers comparable, and the later plans
+Seven plans: six improvements, in the order they should be done, and a research
+plan (7) that stands on its own. The six build on each other: the schema change
+simplifies the harness, the ablation measures what is left, the public benchmark makes the numbers comparable, and the later plans
 are judged against those numbers.
 
 | # | Plan | Depends on | Code | Run it |
@@ -15,7 +15,8 @@ are judged against those numbers.
 | 6 | [Prompt-injection testing](6-prompt-injection-testing.md) | — | built | `python3 -m bench plan 6` |
 | 7 | [Probabilistic tool injection](7-probabilistic-tool-injection.md) | — | built | `python3 -m routing status` says which command is next |
 
-None of it has been run yet: every table these plans ask for is still empty.
+The code is built, but no plan has been run with a model: plan 7 has offline
+results only, and the tables the others ask for are still empty.
 
 ## Running a plan
 

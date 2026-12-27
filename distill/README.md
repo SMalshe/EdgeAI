@@ -1,7 +1,7 @@
 # distill
 
 Fine-tunes a small model on the harness's own passed runs
-([future plan 4](../docs/plans/4-distil-the-harness-into-the-model.md)).
+([plan 4](../docs/plans/4-distil-the-harness-into-the-model.md)).
 The plan runs all of it; these are the pieces. Nothing here has been run yet.
 
 ```bash

@@ -6,7 +6,8 @@ cssclasses: [topic-runtime]
 # NPU Serving
 
 Plan for running the agent's model on the **Hexagon NPU** instead of Ollama on
-the CPU. Nothing here is built yet.
+the CPU. The adapter it describes now exists as [ollama_shim.py](../npu/ollama_shim.py);
+see [npu/](../npu/README.md) for how to run it.
 
 ## 1. What the NPU actually is
 

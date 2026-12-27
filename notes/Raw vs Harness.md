@@ -78,8 +78,9 @@ answers the questions the original left open:
 - **Is it real?** Paired McNemar tests with Holm correction, and intervals on
   every rate.
 
-It has not been run yet. Until it has, the figure above is the only one there
-is, and it describes the harness as it was then, against the naive loop only.
+It has only had two five-task trial runs of the harness alone (Qwen 2.5 3B and
+7B, December 2026), which say nothing about the comparison. Until a full run, the
+figure above is the only one there is, and it describes the harness as it was then, against the naive loop only.
 
 ## Related
 

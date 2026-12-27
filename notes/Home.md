@@ -50,17 +50,16 @@ in `docs/`).
 | Note | What it covers |
 |---|---|
 | [[Open Questions]] | Rough edges worth a decision |
-| [[NPU Serving]] | Plan for serving the model on the Snapdragon NPU. Not built |
-| [[Ollama Shim]] | The OpenAI-to-Ollama adapter. Removed from the tree; the NPU plan restores it |
+| [[NPU Serving]] | Serving the model on the Snapdragon NPU. The adapter is built, in `npu/` |
+| [[Ollama Shim]] | The first OpenAI-to-Ollama adapter. Replaced by `npu/ollama_shim.py` |
 | [[llama.cpp Backend]] | The llama.cpp backend. Removed from the tree; kept for its measurements |
 | [[Audit 2026-08-11]] | Backend and frontend audit, and what it fixed |
-| [[Demo Video Plan]] | How the demo recording in `demo/` was made |
+| [[Demo Video Plan]] | How the demo recording in `docs/demo/` was made |
 
 ## Where the code is
 
-`` holds everything that runs: `harness/` (the loop and the only
-place its behaviour is defined), `agents/8b/` (the runnable agent and its
-state), `webui/` (the app), `mcp/` and `tests/`. `legacy/` is the superseded
-first version and is not on any code path.
+`harness/` is the loop, and the only place its behaviour is defined. `agents/8b/`
+is the runnable agent and its state, and `webui/` is the app. The [README](../README.md)
+maps every folder, and each folder has its own guide.
 
 Where a note and the source disagree, the source wins.

@@ -9,7 +9,7 @@ python3 -m bench list                      # families, conditions, ablations
 python3 -m bench audit                     # check the graders; no model needed
 python3 -m bench run --model llama3.1:8b   # the six main conditions, dev split
 python3 -m bench report llama3.1-8b-dev    # rewrite and print the report
-python3 -m bench plan 1 --dry-run          # a future plan, end to end (see below)
+python3 -m bench plan 1 --dry-run          # a research plan, end to end (see below)
 ```
 
 ## Running on Groq instead of this machine
@@ -116,9 +116,9 @@ still passes, and one missing the fact fails.
 `bench list` prints every condition name and group. `--conditions` takes names, `main`, `ablations` (17 harness ablations) or
 `shipped-ablations` (20, including routing, the wait guard and the chat rules).
 
-## Beyond the main conditions (the future plans)
+## Beyond the main conditions (the research plans)
 
-`python3 -m bench plan N` runs future plan N; `docs/plans/README.md` says
+`python3 -m bench plan N` runs research plan N; `docs/plans/README.md` says
 what each one measures and costs. The pieces it uses are ordinary commands:
 
 | | |

@@ -30,7 +30,7 @@ Port 11434 is an OpenRouter shim standing in for ollama, deliberately: it is a
 local testing convenience and it is not pushed. `openrouter_shim.py` is
 git-excluded and the key lives in the environment, never in a tracked file.
 
-So every take in `demo/` is a valid rehearsal, and the pacing, the beats and the
+So every take in `docs/demo/` is a valid rehearsal, and the pacing, the beats and the
 artifacts are all real. The one thing the shim changes is **whether beat 1 can
 be said out loud**. "Everything here runs on this laptop" is a claim about where
 the tokens come from, and while the shim is up they come from OpenRouter.
@@ -116,8 +116,8 @@ capture of that region is whatever window happens to be in front. It cannot be
 filmed. A real Chrome window can.
 
 **Driving it:** Chrome is launched with `--remote-debugging-port=9222` and every
-step goes through CDP `Runtime.evaluate`. `demo/cdp.py` is the client and
-`demo/choreograph.py` is the shot list, so a take is reproducible and the holds
+step goes through CDP `Runtime.evaluate`. `docs/demo/cdp.py` is the client and
+`docs/demo/choreograph.py` is the shot list, so a take is reproducible and the holds
 are arguments rather than hand timing.
 
 Other pre-flight:
@@ -242,7 +242,7 @@ that would be a lie, and it is the exact claim a technical viewer will check.
 
 ## 3b. What five takes taught me
 
-Take 5 is the keeper: `demo/agentlab-demo-take5.mp4`, 68 seconds, 1440x868.
+Take 5 is the keeper: `docs/demo/agentlab-demo-take5.mp4`, 68 seconds, 1440x868.
 
 - **Take 1** looked right and was not. The driver polled `window.S.run` to know
   when the run ended, and `app.js` declares `const S` at top level, which never
@@ -304,7 +304,7 @@ Your shape is right and I would shoot it first. Three notes.
 Reset the agent first, then seed. One command, idempotent, from the repository root:
 
 ```bash
-../.venv/bin/python ../demo/seed_take6.py
+python3 docs/demo/seed_take6.py
 ```
 
 That writes `agents/8b/workspace/files/q3_raw.xlsx`:
@@ -390,7 +390,7 @@ From `final-agent-8b/`:
 open -na "Google Chrome" --args --new-window --app=http://localhost:8765 \
   "--remote-debugging-port=9222" "--user-data-dir=/tmp/chrome-demo" \
   "--window-size=1440,900" "--window-position=0,0" --no-first-run
-python3 demo/choreograph.py     # prints each beat with its timestamp
+python3 docs/demo/choreograph.py     # prints each beat with its timestamp
 ```
 
 Record in parallel, cropping to the window's physical rect (2x logical on

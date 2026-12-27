@@ -1,6 +1,6 @@
 """python3 -m bench <command>
 
-  plan N [--provider P] [--dry-run]   run future plan N (1-6) end to end
+  plan N [--provider P] [--dry-run]   run research plan N (1-6) end to end
   list                         the task families and the conditions
   audit [--split all]          check the graders, no model needed
   run --model TAG[,TAG] [options]  run an experiment on Ollama (one per model)
@@ -232,7 +232,7 @@ def _tau_report(args):
 
 
 def _plan(args):
-    """`bench plan N`: everything one of the future plans needs, in order."""
+    """`bench plan N`: everything one of the research plans needs, in order."""
     from .plans import run_plan
     return run_plan(args)
 
@@ -255,7 +255,7 @@ def main(argv=None):
         return sub.add_parser(name, help=about, description=about,
                               formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
-    pl = command("plan", "run one of the future plans (1-6) end to end")
+    pl = command("plan", "run one of the research plans (1-6) end to end")
     pl.add_argument("number", type=int, choices=range(1, 7))
     pl.add_argument("--provider", default="groq", choices=["ollama", "groq"],
                     help="where the agent's model runs")

@@ -5,9 +5,12 @@ cssclasses: [topic-runtime]
 
 # llama.cpp Backend
 
-Running the agent on [[Snapdragon X Elite|the Yoga]] without Ollama. Config
-lives in [llamacpp/](../standalone/llamacpp/); the long-form writeup
-with sources is [its README](../standalone/llamacpp/README.md).
+> Historical. The code this describes was removed. Its replacement is
+> [npu/ollama_shim.py](../../npu/ollama_shim.py).
+
+Running the agent on the Yoga without Ollama. Config
+lives in `llamacpp/`; the long-form writeup
+with sources is `its README`.
 
 Nothing here forks llama.cpp. Everything that makes a Snapdragon fast is
 already upstream — it is reached through the toolchain, the build flags, the
@@ -96,4 +99,4 @@ first run.
 
 ## Related
 
-- [[Snapdragon X Elite]] · [[Ollama Shim]] · [[Model Tiers]] · [[Running the Agent]]
+- Snapdragon X Elite · [[Ollama Shim]] · [[Model Tiers]] · [[Running the Agent]]

@@ -5,7 +5,10 @@ cssclasses: [topic-runtime]
 
 # Ollama Shim
 
-[ollama_shim.py](../standalone/llamacpp/ollama_shim.py) — ~150 lines of stdlib
+> Historical. The code this describes was removed. Its replacement is
+> [npu/ollama_shim.py](../../npu/ollama_shim.py).
+
+`ollama_shim.py` — ~150 lines of stdlib
 Python that speaks Ollama's wire protocol in front of `llama-server`, so
 `agents/8b` runs against [[llama.cpp Backend|llama.cpp]] **unmodified**.
 
@@ -100,4 +103,4 @@ The shim is one option of three:
 
 ## Related
 
-- [[llama.cpp Backend]] · [[Snapdragon X Elite]] · [[Model Tiers]] · [[Determinism]]
+- [[llama.cpp Backend]] · Snapdragon X Elite · [[Model Tiers]] · [[Determinism]]

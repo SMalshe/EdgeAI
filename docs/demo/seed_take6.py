@@ -1,6 +1,6 @@
 """Seed the take 6 fixture: Dana's email plus the attachment it points at.
 
-Run from the repository root:  ../.venv/bin/python ../demo/seed_take6.py
+Run from the repository root:  python3 docs/demo/seed_take6.py
 
 Idempotent. The numbers live in q3_raw.xlsx, NOT in the email body, so the
 agent has to open the file to get them. Reading is the story; a model that

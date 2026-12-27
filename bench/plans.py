@@ -1,4 +1,4 @@
-"""`python3 -m bench plan N`: each future plan as one command.
+"""`python3 -m bench plan N`: each research plan as one command.
 
 Every plan is a short list of ordinary commands (bench run, bench tau,
 python3 -m distill ...). This prints them, what is missing on this machine and

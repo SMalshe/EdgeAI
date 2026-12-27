@@ -1,7 +1,11 @@
 # docs
 
-Material about the project rather than the project itself.
+| | |
+|---|---|
+| [How the agent works](how-it-works.md) | The full walkthrough: the loop, tools, saved state, real files, real accounts, flags |
+| [Glossary](glossary.md) | What the project's terms mean |
+| [Research plans](plans/README.md) | Seven plans, with what each one's code does and costs to run |
+| [Project deck](edgeharness-deck.pdf) | The method and figures behind 43.3% → 66.7% |
+| [Demo](demo/README.md) | The demo recording and the scripts that drive it |
 
-- `EdgeHarness - Final.pdf`: the project deck. Source of the benchmark figures
-  quoted in the [README](../README.md) and in [`../notes/`](../notes/): 66.7%
-  versus 43.3% task completion across 240 paired runs.
+The reasoning behind individual design choices is in [`notes/`](../notes/README.md).

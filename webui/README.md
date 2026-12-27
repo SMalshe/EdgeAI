@@ -1,69 +1,53 @@
-# Agent Lab — run each model from a web page and watch it work
+# webui
 
-A local web console for the five per-model agents in [`../agents/`](../agents/).
-Pick a model, type a task, press **Run**, and watch the loop happen live: the
-plan, every model call streaming token by token, each tool call with the exact
-arguments the harness sent, the verifier's verdict — and the agent's folder
-(inbox, calendar, files, memory) updating on the right as it changes. No
-PowerShell, no flags, no `cd` into a folder.
-
-## Start it
-
-**macOS** — double-click **`Agent Lab.command`** in the project root.
-**Windows** — double-click **`Agent Lab.bat`**.
-
-Either one installs the three Python packages the first time (`requests`,
-`python-pptx`, `openpyxl`), makes sure Ollama is up, starts the server, and
-opens the browser. Or start it by hand:
+Agent Lab, the desktop app. Type a task and watch the agent work: the plan, each
+model reply as it is written, each tool call, the checks, and the files, mail and
+calendar changing beside it.
 
 ```bash
-python -m webui.server        # then open http://127.0.0.1:8765
+python3 -m webui.app       # its own window
+python3 -m webui.server    # a browser tab, at http://127.0.0.1:8765
 ```
 
-It binds loopback only and talks to the same local Ollama at `127.0.0.1:11434`
-the agents already use — nothing leaves the machine.
+It listens on this computer only. One run at a time.
 
-## What you see
+## How it fits together
 
-- **Left — Models.** One card per folder (1B → 32B) with a speed hint and its
-  run/file/memory counts. A model that isn't downloaded yet has a **Get it**
-  button that pulls it (with a progress bar) right there. Below is an
-  **Options** drawer for the same switches the command-line runner has: a real
-  working folder (`--root`), shell, skip-confirmations, keep-office-tools and
-  the tiered router.
-- **Top right — preferences.** Theme, glass panels, run details, and the **tool
-  call limit**. The limit is here rather than in Options because it is a
-  standing choice about how long this machine will let a run go, not a decision
-  about one task; it persists across sessions, and blank means the model's own
-  profile default (50 at 8B). Whatever is sent is clamped to 2–200 in
-  `runner.call_budget`, since the HTTP API takes a number from anywhere, not
-  just from that input.
-- **Middle — the run.** A card per step. Model output streams in with a
-  blinking cursor; the model's `thought` is pulled out and shown plainly, the
-  raw JSON tucked behind a disclosure. Tool calls show their arguments and
-  result; harness interventions (a repaired call, corrective feedback, a
-  loop-break, the verifier saying "not done yet") are called out in colour so
-  you can *see* the scaffolding doing its job. A destructive action in
-  real-folder mode pauses the run with **Allow / Deny** buttons.
-- **Right — the workspace.** The agent's folder as a live tree: files it has
-  created, its inbox and calendar, messages, reminders, sent mail, what it has
-  learned, and past run transcripts. Anything that changes mid-run flashes
-  **new**. Click a `.pptx` or `.xlsx` to see it rendered in the browser (or
-  download it); click an email or a past run to read it. `⤢` opens the real
-  folder on disk; `↺` factory-resets that agent (fixtures back to default,
-  created files gone, memory wiped — transcripts kept).
+```
+page (static/)  ←— HTTP and live events —→  server.py  ←— JSON lines —→  runner.py  →  harness/
+```
 
-One run at a time (one model in RAM at a time), each in its own subprocess, so
-**Stop** always works.
+Each task runs in its own process (`runner.py`), so Stop always works and a crash
+cannot take the app down. The runner reports events as lines of JSON, and the
+server passes them to the page. It is the same loop, settings and memory that
+`agents/8b/run_agent.py` uses, not a second version of the agent.
 
-## How it hooks in
+| File | What it does |
+|---|---|
+| `app.py` | Opens the server in a window, or a browser if `pywebview` is missing |
+| `server.py` | The HTTP server, file previews, and starting and stopping runs |
+| `runner.py` | Runs one task and reports what happens |
+| `preflight.py` | The setup screen's checks and fixes |
+| `mailflag.py` | Notices new mail |
+| `model_catalog.json` | Model descriptions, updated by `tools/refresh_catalog.py` |
+| `make_icons.py` | Generated the app icons. Run once |
+| `static/` | The page: plain HTML, CSS and JavaScript, with no build step |
 
-The harness gained three optional observation hooks, all `None` by default:
-`llm.STREAM_HOOK`, `agent.EVENT_HOOK`, `tools.TOOL_HOOK`. The benchmark never
-sets them, so raw-vs-harness scoring and the non-streamed LLM path are
-byte-for-byte unchanged. Only [`runner.py`](runner.py) installs them, to narrate
-one run as a JSONL event stream; [`server.py`](server.py) fans that stream out
-to the browser over SSE and serves the agents' state read-only. The run itself
-is the very same `run_harness` over the very same `config.json`, workspace, and
-memory as `agents/<size>/run_agent.py` — this is a window onto the agents, not a
-second implementation of them.
+## The API
+
+| Request | Purpose |
+|---|---|
+| `GET /api/agents`, `/api/status`, `/api/setup` | What is installed, running or missing |
+| `GET /api/workspace`, `/api/preview`, `/api/download`, `/api/log` | The agent's files and past runs |
+| `GET /api/threads`, `/api/thread`, `/api/mail`, `/api/mcp` | Conversations, new mail, account connections |
+| `GET /api/events` | The live event stream for a run |
+| `POST /api/run`, `/api/stop`, `/api/confirm` | Start, stop, or answer a permission question |
+| `POST /api/thread/new`, `/api/thread/delete`, `/api/mail/seen` | Manage conversations and mail |
+| `POST /api/setup/fix`, `/api/reset`, `/api/reveal` | Fix setup, erase saved state, show in Finder or Explorer |
+
+## Hooks
+
+The harness reports what it is doing through three optional functions,
+`llm.STREAM_HOOK`, `agent.EVENT_HOOK` and `tools.TOOL_HOOK`. Only `runner.py` sets
+them. The benchmark leaves them empty, so watching a run cannot affect a
+measurement.
