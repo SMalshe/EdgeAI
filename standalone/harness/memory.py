@@ -4,10 +4,25 @@ Facts persist across episodes in a JSONL file. Retrieval is simple keyword
 overlap - deliberately cheap so it runs identically for every model size.
 The harness condition auto-injects relevant memories into the system prompt;
 the raw condition only sees memories if the model calls recall_memories itself.
+
+Two opt-in additions (future plans/5), both off unless a runner sets them:
+
+  EMBEDDER   a harness.embed.Embedder. Recall becomes keyword overlap plus
+             embedding similarity, so "meeting preferences" finds "I don't
+             take calls before 2pm". Without one, recall is exactly as before.
+  SUPERSEDE  a similarity threshold (e.g. 0.85). Saving a fact that close to
+             an existing one REPLACES it, instead of leaving both to
+             contradict each other. The replaced fact goes to
+             memory_history.jsonl beside the store, never just deleted.
 """
+import datetime
 import json
 import os
 import re
+
+EMBEDDER = None
+SUPERSEDE = None
+MIN_SIMILARITY = 0.55     # an embedding match below this is not a recall
 
 _WORD = re.compile(r"[a-z0-9]+")
 _STOP = {"the", "a", "an", "to", "of", "and", "or", "for", "with", "my", "me",
@@ -41,8 +56,11 @@ def _overlap(query_tokens, fact_tokens):
 
 
 class MemoryStore:
-    def __init__(self, path):
+    def __init__(self, path, embedder=None, supersede=None):
         self.path = path
+        self.history_path = os.path.join(os.path.dirname(path), "memory_history.jsonl")
+        self._embedder = embedder
+        self._supersede = supersede
         self.facts = []
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
@@ -73,19 +91,57 @@ class MemoryStore:
         # on one fact and crowd out everything else it knows.
         if fact in self.facts:
             return f"already in long-term memory: {fact}"
+        old = self._superseded_by(fact)
+        if old is not None:
+            self.facts[self.facts.index(old)] = fact
+            self._rewrite()
+            with open(self.history_path, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"fact": old, "replaced_by": fact,
+                                    "when": datetime.datetime.now().isoformat(timespec="seconds")},
+                                   ensure_ascii=False) + "\n")
+            return f"replaced in long-term memory: '{old}' is now '{fact}'"
         self.facts.append(fact)
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         with open(self.path, "a", encoding="utf-8") as f:
             f.write(json.dumps({"fact": fact}, ensure_ascii=False) + "\n")
         return f"saved to long-term memory: {fact}"
 
+    @property
+    def embedder(self):
+        return self._embedder if self._embedder is not None else EMBEDDER
+
+    @property
+    def supersede(self):
+        return self._supersede if self._supersede is not None else SUPERSEDE
+
+    def _superseded_by(self, fact):
+        """The existing fact this one replaces, if superseding is on."""
+        if not (self.supersede and self.embedder and self.facts):
+            return None
+        sims = self.embedder.similarities(fact, self.facts)
+        if not sims:
+            return None
+        best = max(range(len(sims)), key=sims.__getitem__)
+        return self.facts[best] if sims[best] >= self.supersede else None
+
+    def _rewrite(self):
+        os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
+        tmp = self.path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            for fact in self.facts:
+                f.write(json.dumps({"fact": fact}, ensure_ascii=False) + "\n")
+        os.replace(tmp, self.path)
+
     def search(self, query, k=3):
         q = _tokens(str(query))
+        sims = (self.embedder.similarities(str(query), self.facts)
+                if self.embedder and self.facts else None)
         scored = []
-        for fact in self.facts:
+        for i, fact in enumerate(self.facts):
             overlap = _overlap(q, _tokens(fact))
-            if overlap:
-                scored.append((overlap, fact))
+            sim = sims[i] if sims else 0.0
+            if overlap or sim >= MIN_SIMILARITY:
+                scored.append((overlap + (3 * sim if sim >= MIN_SIMILARITY else 0), fact))
         scored.sort(key=lambda t: -t[0])
         return [fact for _, fact in scored[:k]]
 

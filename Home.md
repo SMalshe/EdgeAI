@@ -2,59 +2,65 @@
 tags: [moc, agent]
 ---
 
-# Local Agent — Agent 8B
+# Agent Lab: the notes
 
 An on-device agent harness built around `llama3.1:8b` served by a **local Ollama
 server** at `127.0.0.1:11434`. The runner asserts the endpoint is loopback and
-refuses anything else. Inference, files, memory — nothing leaves the machine.
-
-```json
-{ "name": "Agent 8B", "model": "llama3.1:8b", "note": "Llama 3.1 8B — harness profile: balanced" }
-```
+refuses anything else.
 
 The underlying claim the project exists to test:
 
 > The model is not the agent. The model is one component inside a loop that
 > supplies the structure, the checking, and the memory.
 
-[[Raw vs Harness]] is the experiment that measures it — same model, same tools,
-same call budget, ten pieces of scaffolding added or removed.
+[[Raw vs Harness]] is the experiment that measures it: same model, same tools,
+same call budget, ten pieces of scaffolding added or removed. Across 240 paired,
+blind-graded runs the harness took completion from 43.3% to 66.7% (the deck is
+in `docs/`).
 
-## Start here
+## Research
 
 | Note | What it covers |
 |---|---|
-| [[Architecture]] | The component stack — what sits between `run.ps1` and the model |
+| [[Raw vs Harness]] | The ablation: what the scaffolding is actually worth, and what keeps it fair |
 | [[Agent Loop]] | Plan → act → verify, and every repair stage in between |
-| [[Raw vs Harness]] | The ablation: what the scaffolding is actually worth |
-| [[Tools]] | The 14-tool registry, and what real mode swaps in |
+| [[Harness Repair]] | How a broken model reply becomes a valid tool call |
+| [[Harness Profiles]] | Per-model tuning: the knobs, and all five lineups |
+| [[Self-Tuning]] | The harness moving its own profile knobs from its run logs |
+| [[Tool Routing]] | Showing the model only the tools a task needs |
+| [[Determinism]] | Why two identical runs produce identical trajectories |
+
+## The agent
+
+| Note | What it covers |
+|---|---|
+| [[Architecture]] | The component stack: what sits between the runner and the model |
+| [[Tools]] | The tool registry, and what real mode swaps in |
 | [[Persistent State]] | What survives between runs, and how to factory-reset |
 | [[Real-Computer Mode]] | `--root`, the sandbox guardrails, the confirmation flow |
+| [[MCP Bridge]] | How MCP servers become tools, and the draft-mode guard |
+| [[Real Accounts]] | Gmail / Outlook / Teams: setup, safety posture, tool-count limits |
 | [[Model Tiers]] | `--tiers`, role routing, the LoRA adapter seam |
-| [[Harness Profiles]] | Per-model tuning — the knobs, and all five lineups |
-| [[MCP Bridge]] | Real Gmail / Outlook over MCP, draft-mode by default |
-| [[Determinism]] | Why two identical runs produce identical trajectories |
+| [[Agent Lab]] | The desktop app |
 | [[Flags]] | Full CLI flag reference |
-| [[Running the Agent]] | Which copy runs, which doesn't, and what a healthy start looks like |
-| [[Open Questions]] | Rough edges worth a decision |
+| [[Running the Agent]] | How to run it, and what a healthy start looks like |
 
-## Folder layout
+## Plans, history and open work
 
-Two copies of the same agent live here:
-
-| path | state |
+| Note | What it covers |
 |---|---|
-| `run_agent.py`, `config.json`, `run.ps1`, `memory/` at the root | **not runnable** — imports resolve outside this folder |
-| `standalone/agents/8b/` + `standalone/harness/` | **complete** — the runnable copy, harness included |
+| [[Open Questions]] | Rough edges worth a decision |
+| [[NPU Serving]] | Plan for serving the model on the Snapdragon NPU. Not built |
+| [[Ollama Shim]] | The OpenAI-to-Ollama adapter. Removed from the tree; the NPU plan restores it |
+| [[llama.cpp Backend]] | The llama.cpp backend. Removed from the tree; kept for its measurements |
+| [[Audit 2026-08-11]] | Backend and frontend audit, and what it fixed |
+| [[Demo Video Plan]] | How the demo recording in `demo/` was made |
 
-See [[Running the Agent]] for why. `standalone/harness/` is the interesting
-reading: ~2,100 lines across eleven modules, and the only place the actual loop
-behaviour is defined.
+## Where the code is
 
-## Vault layout
+`standalone/` holds everything that runs: `harness/` (the loop and the only
+place its behaviour is defined), `agents/8b/` (the runnable agent and its
+state), `webui/` (the app), `mcp/` and `tests/`. `legacy/` is the superseded
+first version and is not on any code path.
 
-- `notes/` — the conceptual notes above
-- `runs/` — one note per interesting run; start from `templates/Run Log`
-- `README.md` — the original project README, kept as-is. It documents the
-  design faithfully but predates some of the code; where the two disagree,
-  these notes follow the source and say so.
+Where a note and the source disagree, the source wins.

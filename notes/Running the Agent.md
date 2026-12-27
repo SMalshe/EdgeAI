@@ -4,36 +4,14 @@ tags: [howto]
 
 # Running the Agent
 
-## Two copies, one of them runnable
+## Where it lives
 
 [run_agent.py](../standalone/agents/8b/run_agent.py) computes its import root as
-`dirname(dirname(HERE))` ([run_agent.py:36-38](../standalone/agents/8b/run_agent.py)) — it
-expects to sit at `<project>/agents/<size>/` with `<project>/harness/` beside it.
-
-| copy | resolved project root | `harness/` there? |
-|---|---|---|
-| `./run_agent.py` | `/Users/sharv/Documents/Work` | **no** — imports fail |
-| `./standalone/agents/8b/run_agent.py` | `./standalone` | **yes** |
-
-The two runners are byte-identical (`diff` is clean), as are the configs. Only
-the position in the tree differs. **Run the `standalone/agents/8b/` copy**; treat
-the root-level files as a stray flat copy, or delete them.
+`dirname(dirname(HERE))`: it expects to sit at `<project>/agents/<size>/` with
+`<project>/harness/` beside it, which is `standalone/`. The older flat copy that
+used to sit at the repository root is now in `legacy/` and is not runnable.
 
 ## Invoking it
-
-As shipped ([run.ps1](../standalone/agents/8b/run.ps1)) it targets a Windows lab machine and a pinned
-interpreter:
-
-```powershell
-& "C:\Users\Lab User\SAIL\python\python.exe" (Join-Path $PSScriptRoot "run_agent.py") @args
-```
-
-```powershell
-cd standalone\agents\8b
-.\run.ps1 "Find a free hour on Thursday and book it as Deep work"
-```
-
-On this Mac, skip `run.ps1` and call the runner directly:
 
 ```bash
 cd standalone/agents/8b
@@ -41,11 +19,14 @@ python3 run_agent.py "Find a free hour on Thursday and book it as Deep work"
 python3 run_agent.py            # interactive prompt
 ```
 
+[run.ps1](../standalone/agents/8b/run.ps1) is the Windows wrapper. It pins the
+interpreter of the original lab machine (`C:\Users\Lab User\SAIL\python`), so
+on any other Windows machine call `run_agent.py` directly as above.
+
 Prerequisites: Ollama serving on `127.0.0.1:11434` with `llama3.1:8b` pulled,
 `requests`, plus `python-pptx` and `openpyxl` for the document [[Tools|tools]].
-`--shell` invokes PowerShell and will not work here; everything else is
-portable. Paths in the [[Real-Computer Mode|deny-list]] are Windows-shaped too,
-so on macOS that layer protects nothing — the root scope still holds.
+Everything is portable: `--shell` uses PowerShell on Windows and your login
+shell elsewhere, and the [[Real-Computer Mode|deny-list]] follows the platform.
 
 ## The easy way: [[Agent Lab]]
 

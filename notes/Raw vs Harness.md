@@ -59,6 +59,28 @@ That constraint shows up as a discipline everywhere else in the codebase:
 
 Anywhere the codebase looks over-careful, this is usually why.
 
+## Measuring it again
+
+The 43.3% → 66.7% result came from a benchmark that is not in this repository.
+Its replacement is [standalone/bench/](../standalone/bench/README.md), and it
+answers the questions the original left open:
+
+- **Against what?** `run_raw` is a floor, not what people build. The new
+  benchmark adds `native` (Ollama tool calling) and `schema` (every reply
+  constrained to one valid call) as the honest baselines.
+- **Which parts?** Each of the ten additions above, and the seven guards added
+  since, can be switched off on its own (`agent.ABLATE`, or the profile for
+  plan, loop-break, verify and memory). Off by default, so every other caller
+  is unchanged.
+- **Does it generalize?** Five task families and a set of fresh seeds are held
+  out of development and logged every time they are run.
+- **How reliably?** Sampled trials give pass^k alongside the deterministic run.
+- **Is it real?** Paired McNemar tests with Holm correction, and intervals on
+  every rate.
+
+It has not been run yet. Until it has, the figure above is the only one there
+is, and it describes the harness as it was then, against the naive loop only.
+
 ## Related
 
 - [[Agent Loop]] · [[Harness Profiles]] · [[Architecture]]

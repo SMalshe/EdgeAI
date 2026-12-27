@@ -38,10 +38,13 @@ def _check(resp, model):
 
 class LLM:
     def __init__(self, model, num_ctx=8192, temperature=0.0, timeout=900,
-                 keep_alive="30m"):
+                 keep_alive="30m", seed=42):
         self.model = model
         self.num_ctx = num_ctx
         self.temperature = temperature
+        # 42 is what every run before the benchmark's repeated trials used. A
+        # trial at temperature > 0 needs its own seed or it is the same sample.
+        self.seed = seed
         self.timeout = timeout
         self.keep_alive = keep_alive  # "0" evicts the model right after the call
         self.reset_usage()
@@ -52,50 +55,83 @@ class LLM:
         self.output_tokens = 0
         self.wall = 0.0
 
+    def resident_bytes(self):
+        """Memory Ollama holds for its loaded models right now, or None."""
+        try:
+            r = requests.get(f"{OLLAMA_URL}/api/ps", timeout=3).json()
+            return sum(m.get("size", 0) for m in r.get("models", []))
+        except Exception:
+            return None
+
     def chat(self, messages, force_json=False, num_predict=700, role=None,
-             keep_alive=None):
-        # role is accepted so a plain LLM is drop-in interchangeable with the
-        # tiered ModelRouter (which selects a model from it); here it only
-        # labels the stream events.
-        hook = STREAM_HOOK
+             keep_alive=None, schema=None):
+        """The reply's text. schema, when given, is a JSON schema the reply is
+        constrained to - Ollama turns it into a grammar - and it takes the
+        place of plain JSON mode."""
+        return self._send(self._payload(messages, force_json, num_predict,
+                                        keep_alive, schema), role)["content"]
+
+    def chat_tools(self, messages, tools, num_predict=700, role=None, keep_alive=None):
+        """Ollama's native tool calling: the model answers in its own trained
+        tool-call format and the reply is the whole message, tool_calls
+        included. The benchmark's 'native' baseline is the only caller."""
+        payload = self._payload(messages, False, num_predict, keep_alive, None)
+        payload["tools"] = tools
+        return self._send(payload, role)
+
+    def _payload(self, messages, force_json, num_predict, keep_alive, schema):
         payload = {
             "model": self.model,
             "messages": messages,
-            "stream": bool(hook),
+            "stream": bool(STREAM_HOOK),
             "keep_alive": keep_alive or self.keep_alive,
             "options": {
                 "temperature": self.temperature,
-                "seed": 42,
+                "seed": self.seed,
                 "num_ctx": self.num_ctx,
                 "num_predict": num_predict,
             },
         }
-        if force_json:
+        if schema is not None:
+            payload["format"] = schema
+        elif force_json:
             payload["format"] = "json"
+        return payload
+
+    def _send(self, payload, role):
+        # role is accepted so a plain LLM is drop-in interchangeable with the
+        # tiered ModelRouter (which selects a model from it); here it only
+        # labels the stream events.
+        hook = STREAM_HOOK
         if hook:
             hook("start", {"model": self.model, "role": role})
         t0 = time.time()
         if hook:
-            content, data = self._chat_streamed(payload, hook)
+            message, data = self._chat_streamed(payload, hook)
         else:
             r = requests.post(f"{OLLAMA_URL}/api/chat", json=payload, timeout=self.timeout)
             _check(r, self.model)
             data = r.json()
-            content = data["message"]["content"]
+            message = data.get("message") or {}
         self.calls += 1
         self.wall += time.time() - t0
+        # The server's own split of the time. load + prompt is the time to first
+        # token; prompt falling while prompt tokens do not is cache reuse.
+        self.last_timing = {k: round(data.get(f"{src}_duration", 0) / 1e6, 1) for k, src in
+                            (("load_ms", "load"), ("prompt_ms", "prompt_eval"), ("gen_ms", "eval"))}
         self.prompt_tokens += data.get("prompt_eval_count", 0)
         self.output_tokens += data.get("eval_count", 0)
         if hook:
             hook("end", {"model": self.model, "role": role,
                          "output_tokens": data.get("eval_count", 0),
                          "ms": int((time.time() - t0) * 1000)})
-        return content
+        return {"content": message.get("content", "") or "",
+                "tool_calls": message.get("tool_calls") or []}
 
     def _chat_streamed(self, payload, hook):
         """Same request with stream=True: hand each chunk to the hook and
-        return the joined reply plus the final chunk (which carries usage)."""
-        parts, final = [], {}
+        return the joined message plus the final chunk (which carries usage)."""
+        parts, calls, final = [], [], {}
         with requests.post(f"{OLLAMA_URL}/api/chat", json=payload,
                            timeout=self.timeout, stream=True) as r:
             _check(r, self.model)
@@ -103,10 +139,12 @@ class LLM:
                 if not line:
                     continue
                 chunk = json.loads(line)
-                piece = chunk.get("message", {}).get("content", "")
+                msg = chunk.get("message", {})
+                piece = msg.get("content", "")
                 if piece:
                     parts.append(piece)
                     hook("token", {"text": piece})
+                calls.extend(msg.get("tool_calls") or [])
                 if chunk.get("done"):
                     final = chunk
-        return "".join(parts), final
+        return {"content": "".join(parts), "tool_calls": calls}, final

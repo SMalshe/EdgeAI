@@ -30,10 +30,18 @@ runs/*
 *.docx
 *.ics
 
-# --- llama.cpp: the checkout build-xelite.ps1 clones (~25 GB) and its output ---
-standalone/llamacpp/llama.cpp/
-standalone/llamacpp/build-*/
+# --- Model weights ---
 *.gguf
 
 # --- Conversation threads (local, not source) ---
 standalone/agents/*/chat/
+
+# --- Benchmark transcripts (large; results.jsonl and report.md are kept) ---
+standalone/bench/results/*/transcripts/
+
+# --- Fine-tuning work (data, adapters, fused weights) ---
+standalone/distill/work/
+
+# --- Tool-router data and weights (regenerated from seeds; reports are kept) ---
+standalone/routing/work/*/data/
+standalone/routing/work/*/models/

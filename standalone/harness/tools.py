@@ -181,12 +181,14 @@ def tool_docs(with_examples, names=None):
     return "\n".join(lines)
 
 
-def validate_call(name, args):
+def validate_call(name, args, names=None):
     """Return a list of problems with a proposed call (harness uses this to give
-    corrective feedback BEFORE execution; raw condition executes directly)."""
+    corrective feedback BEFORE execution; raw condition executes directly).
+    `names` limits which tools the feedback may mention, so correcting a typo
+    does not reveal tools injection is hiding."""
     problems = []
     if name not in TOOLS:
-        return [f"unknown tool {name!r}; valid tools: {', '.join(TOOLS)}"]
+        return [f"unknown tool {name!r}; valid tools: {', '.join(TOOLS if names is None else names)}"]
     if not isinstance(args, dict):
         return ["'args' must be a JSON object"]
     spec = TOOLS[name]

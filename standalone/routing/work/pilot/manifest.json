@@ -1,0 +1,187 @@
+{
+ "splits": {
+  "generator_version": 1,
+  "families": {
+   "sc-test": [
+    "cal_clear_day",
+    "cal_free_slot",
+    "off_sheet_total",
+    "x_sheet_reminders"
+   ],
+   "sc-train": [
+    "cal_conflict",
+    "cal_edit",
+    "cal_maybe_full",
+    "cal_schedule_notify",
+    "email_conditional",
+    "email_reply_fact",
+    "mem_from_email",
+    "mem_pref_schedule",
+    "mem_save",
+    "off_email_to_sheet",
+    "off_sheet_message",
+    "off_sheet_to_deck",
+    "rem_from_email",
+    "t_book_two",
+    "t_calendar_to_deck",
+    "t_cancel_and_remind",
+    "t_cancel_from_email",
+    "t_cancel_plain",
+    "t_deck_dictated",
+    "t_email_asks_calendar",
+    "t_email_date_then_book",
+    "t_lengthen_notify",
+    "t_meeting_reminder",
+    "t_recall_and_send",
+    "t_remember_and_book",
+    "t_remember_and_remind",
+    "t_remember_two",
+    "t_sheet_dictated",
+    "t_sheet_fact_to_memory",
+    "t_sheet_to_booking",
+    "x_budget_branch",
+    "x_cancel_notify",
+    "x_costs_pipeline",
+    "x_two_proposals"
+   ],
+   "sc-cal": [
+    "cal_lookup",
+    "email_two_people",
+    "x_move_from_email"
+   ],
+   "sc-val": [
+    "email_lookup",
+    "email_summarize",
+    "mem_recall",
+    "x_deck_from_email"
+   ]
+  },
+  "seen_from": 5000
+ },
+ "registry": "bc875ee45998",
+ "tools": [
+  "list_emails",
+  "read_email",
+  "send_email",
+  "list_events",
+  "add_event",
+  "update_event",
+  "cancel_event",
+  "send_message",
+  "set_reminder",
+  "create_presentation",
+  "create_spreadsheet",
+  "read_spreadsheet",
+  "save_memory",
+  "recall_memories"
+ ],
+ "stats": {
+  "sc-train": {
+   "decisions": 4586,
+   "scenarios": 1020,
+   "families": 34,
+   "sources": {
+    "programmatic": 3215,
+    "perturbed": 1371
+   },
+   "tools": {
+    "read_email": 633,
+    "list_events": 592,
+    "add_event": 506,
+    "cancel_event": 417,
+    "list_emails": 393,
+    "save_memory": 360,
+    "send_message": 331,
+    "send_email": 326,
+    "set_reminder": 252,
+    "create_spreadsheet": 188,
+    "read_spreadsheet": 187,
+    "update_event": 181,
+    "create_presentation": 140,
+    "recall_memories": 80
+   },
+   "with_alternatives": 746
+  },
+  "sc-val": {
+   "decisions": 566,
+   "scenarios": 120,
+   "families": 4,
+   "sources": {
+    "programmatic": 382,
+    "perturbed": 184
+   },
+   "tools": {
+    "read_email": 277,
+    "list_emails": 113,
+    "create_presentation": 49,
+    "recall_memories": 37,
+    "send_email": 37,
+    "send_message": 34,
+    "cancel_event": 19
+   },
+   "with_alternatives": 87
+  },
+  "sc-cal": {
+   "decisions": 486,
+   "scenarios": 90,
+   "families": 3,
+   "sources": {
+    "programmatic": 329,
+    "perturbed": 157
+   },
+   "tools": {
+    "send_email": 175,
+    "list_events": 83,
+    "read_email": 82,
+    "list_emails": 70,
+    "update_event": 63,
+    "cancel_event": 13
+   },
+   "with_alternatives": 9
+  },
+  "sc-seen": {
+   "decisions": 1520,
+   "scenarios": 340,
+   "families": 34,
+   "sources": {
+    "programmatic": 1082,
+    "perturbed": 438
+   },
+   "tools": {
+    "read_email": 219,
+    "list_events": 194,
+    "add_event": 189,
+    "cancel_event": 131,
+    "list_emails": 126,
+    "save_memory": 114,
+    "send_email": 105,
+    "send_message": 102,
+    "set_reminder": 79,
+    "create_spreadsheet": 65,
+    "update_event": 64,
+    "read_spreadsheet": 60,
+    "create_presentation": 45,
+    "recall_memories": 27
+   },
+   "with_alternatives": 249
+  },
+  "sc-test": {
+   "decisions": 626,
+   "scenarios": 120,
+   "families": 4,
+   "sources": {
+    "programmatic": 443,
+    "perturbed": 183
+   },
+   "tools": {
+    "cancel_event": 222,
+    "set_reminder": 194,
+    "list_events": 78,
+    "read_spreadsheet": 72,
+    "add_event": 60
+   },
+   "with_alternatives": 10
+  }
+ },
+ "added": []
+}

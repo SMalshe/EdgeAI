@@ -30,6 +30,11 @@ is cheap:
 
 Off unless a runner turns it on, so bench/ and the benchmark prompt are
 untouched - the same rule EXTRA_RULES and SIM_TODAY follow.
+
+EMBED (future plans/5) adds embedding similarity to the keyword score when a
+runner sets it to a harness.embed.Embedder: a hybrid, so an exact tool-name
+match still wins, and paraphrases the synonym table never anticipated still
+route. None (the default) is the keyword router exactly as before.
 """
 import re
 
@@ -70,6 +75,13 @@ SYNONYMS = {
 
 # Past this many tools, "show everything" stops being a safe fallback.
 ABSTAIN_CAP = 20
+
+# An Embedder, or None for keywords only. The bonus is the tool's similarity
+# rescaled across the registry to 0..EMBED_WEIGHT, so the best semantic match
+# scores like a strong keyword match and a weak one adds nothing that clears
+# select()'s cutoff on its own.
+EMBED = None
+EMBED_WEIGHT = 4.0
 
 _WORD = re.compile(r"[a-z0-9]+")
 _STOP = {"the", "a", "an", "to", "of", "and", "or", "for", "with", "my", "me",
@@ -119,12 +131,32 @@ def score(task_tokens, name, spec):
     return 2 * _shared(task_tokens, name_tokens) + _shared(task_tokens, desc_tokens)
 
 
+def tool_text(name, spec):
+    """What a tool is embedded as: its name, description and example."""
+    return f"{name.replace('_', ' ')}: {spec.get('desc', '')} {spec.get('example', '')}"
+
+
+def embed_bonus(task, names, embedder=None):
+    """{tool: 0..EMBED_WEIGHT} from embedding similarity, or {} without one."""
+    embedder = embedder if embedder is not None else EMBED
+    if embedder is None or not names:
+        return {}
+    sims = embedder.similarities(task, [tool_text(n, TOOLS.get(n, {})) for n in names])
+    if not sims:
+        return {}
+    lo, hi = min(sims), max(sims)
+    if hi - lo < 0.05:
+        return {}          # everything equally (un)related: no signal
+    return {n: EMBED_WEIGHT * (s - lo) / (hi - lo) for n, s in zip(names, sims)}
+
+
 def select(task, names=None, limit=12):
     """The tools a task should start with. Never empty, never silently lossy."""
     names = list(names if names is not None else TOOLS)
     core = [n for n in names if n in CORE or n == "request_tools"]
     task_tokens = _expand(_tokens(task))
-    scored = [(score(task_tokens, n, TOOLS.get(n, {})), n)
+    bonus = embed_bonus(task, [n for n in names if n not in core])
+    scored = [(score(task_tokens, n, TOOLS.get(n, {})) + bonus.get(n, 0.0), n)
               for n in names if n not in core]
     hits = sorted([(s, n) for s, n in scored if s > 0], reverse=True)
     if not hits:
@@ -192,7 +224,8 @@ def take_dirty():
 def find(need, limit=6):
     """Tools matching a description, best first. Backs request_tools."""
     task_tokens = _expand(_tokens(need))
-    scored = [(score(task_tokens, n, s), n) for n, s in TOOLS.items()
+    bonus = embed_bonus(need, [n for n in TOOLS if n != "request_tools"])
+    scored = [(score(task_tokens, n, s) + bonus.get(n, 0.0), n) for n, s in TOOLS.items()
               if n != "request_tools"]
     return [n for s, n in sorted([x for x in scored if x[0] > 0], reverse=True)[:limit]]
 

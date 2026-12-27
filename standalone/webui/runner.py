@@ -43,6 +43,7 @@ from harness import narrate  # noqa: E402
 from harness import mailbox  # noqa: E402
 from harness import mailmode  # noqa: E402
 from harness import profiles  # noqa: E402
+from harness import toolrouter  # noqa: E402
 from harness.tuner import run_metrics  # noqa: E402
 from harness import tools as tools_mod  # noqa: E402
 from harness.agent import run_harness  # noqa: E402
@@ -376,8 +377,38 @@ def main():
                                       override=args.max_calls or cfg.get("max_calls"),
                                       extended=bool(root or names))
 
+    # The future-plan switches (future plans/1, 5, 6), all off unless config.json
+    # names them, and each meant to be turned on only once the benchmark has
+    # shown it pays:
+    #   "schema_decode": "union" | "two_step"
+    #   "embeddings": {"model": "nomic-embed-text", "routing": true,
+    #                  "memory": true, "supersede": 0.85}
+    #   "defences": ["spotlight", "recipient_check", "memory_check", "trace_check"]
+    mode = cfg.get("schema_decode") or None
+    if mode not in agent_mod.SCHEMA_MODES:
+        raise SystemExit(f"config.json schema_decode must be one of union, two_step (got {mode!r})")
+    agent_mod.SCHEMA_DECODE = mode
+    unknown = set(cfg.get("defences") or []) - set(agent_mod.DEFENCE_NAMES)
+    if unknown:
+        raise SystemExit(f"config.json defences: unknown {sorted(unknown)}; "
+                         f"known: {', '.join(agent_mod.DEFENCE_NAMES)}")
+    agent_mod.DEFENCES = frozenset(cfg.get("defences") or [])
+    emb_cfg = cfg.get("embeddings") or {}
+    embedder = None
+    if emb_cfg:
+        from harness import embed
+        embedder = embed.Embedder.if_available(emb_cfg.get("model", embed.DEFAULT_MODEL))
+        if embedder is None:
+            emit("note", kind="feedback",
+                 content=f"embedding model {emb_cfg.get('model', embed.DEFAULT_MODEL)} is not "
+                         f"installed; routing and memory use keywords only")
+        elif emb_cfg.get("routing", True):
+            toolrouter.EMBED = embedder
+
     world = World(os.path.join(folder, "workspace"), persistent=True)
-    mem = MemoryStore(os.path.join(folder, "memory", "memory.jsonl"))
+    mem = MemoryStore(os.path.join(folder, "memory", "memory.jsonl"),
+                      embedder=embedder if emb_cfg.get("memory", True) else None,
+                      supersede=emb_cfg.get("supersede") if embedder else None)
     # Earlier turns of this conversation, if this run belongs to one. The server
     # writes the turns; the runner only reads them, so a run started from the
     # CLI with no --thread behaves exactly as it always did.

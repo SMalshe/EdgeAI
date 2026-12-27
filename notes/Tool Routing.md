@@ -103,6 +103,16 @@ accounts are not available here. The name patterns that decide what counts as a
 calendar listing are the part to check against `--mcp-list` output before
 trusting it on a real account.
 
+## Choosing again at every step
+
+[injection.py](../standalone/harness/injection.py) is a separate experiment, off
+by default: a trained router picks the tools before **every** model call, from
+what the run has seen so far, and a hidden tool does not run even if the model
+names it. That is the opposite of name recovery above, on purpose. If hidden
+tools still ran, the experiment would measure prompt length, not selection. The
+two cannot be on together. See
+[plan 7](../future%20plans/7%20-%20Probabilistic%20tool%20injection.md).
+
 ## Related
 
 - [[Agent Loop]] — where the routed prompt is built and rebuilt

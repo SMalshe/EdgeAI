@@ -969,6 +969,13 @@ class TestLoop(unittest.TestCase):
         self.assertEqual(ep.done_summary, "listed")
         self.assertTrue(os.path.exists(os.path.join(self.tmp.name, "state.json")))
 
+    def test_run_raw_reads_arguments_wherever_it_reads_name(self):
+        """It took the tool from "name" but its arguments only from "args", so
+        the OpenAI shape ran the right tool with nothing in it, and no error."""
+        llm = _ScriptedLLM(['{"name": "done", "arguments": {"summary": "it was Tom"}}'])
+        ep = agent.run_raw(llm, self.world, self.mem, "who emailed me last?")
+        self.assertEqual(ep.done_summary, "it was Tom")
+
     def test_run_raw_snapshots_on_a_crash_too(self):
         class Dies(_ScriptedLLM):
             def chat(self, messages, **kw):
